@@ -3827,7 +3827,7 @@
     const buf = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
     let meta = '';
-    try { const m = await pdf.getMetadata(); meta = (m.info && m.info.Title) || ''; } catch (e) {}
+    try { const m = await pdf.getMetadata(); meta = (m.info && m.info.Title) || ''; window.__pdfProducer = (m.info && m.info.Producer) || ''; } catch (e) {}
     let pages = [];
     for (let p = 1; p <= pdf.numPages; p++) {
       const page = await pdf.getPage(p);
@@ -3934,7 +3934,11 @@
     }
     else { lines = decodeText(await file.arrayBuffer()).split(/\r?\n/); }
     const r = splitHeader(cleanLines(lines), meta);
-    if (!String(r.cifra || '').trim()) r.warn = 'Não consegui extrair o texto da cifra deste PDF (pode ser imagem/escaneado). Use "Colar cifra" ou abra o PDF, copie o texto e cole aqui.';
+    if (!String(r.cifra || '').trim()) {
+      r.warn = /print to pdf/i.test(window.__pdfProducer || '')
+        ? 'Este PDF foi gerado pelo "Microsoft Print to PDF", que transforma o texto em desenho (não dá para ler). Gere de novo pelo navegador: no Chrome/Edge, Ctrl+P e em Destino escolha "Salvar como PDF" (não "Microsoft Print to PDF"). Ou use "Colar cifra".'
+        : 'Não consegui extrair o texto da cifra deste PDF (pode ser imagem/escaneado). Use "Colar cifra" ou gere o PDF pelo navegador (Ctrl+P → Salvar como PDF).';
+    }
     if (!r.title) {
       const m = name.match(/^(.+?)\s+-\s+(.+)$/);
       if (m) { r.artist = r.artist || m[1].trim(); r.title = m[2].replace(/\s*-\s*Cifra\s*Club.*$/i, '').trim(); } else r.title = name;
