@@ -1221,7 +1221,8 @@
   /* ----- Barra inferior (navegação) ----- */
   .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; justify-content:center; padding:0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events:none; }
   .bottom-nav .bn-in { pointer-events:auto; width:100%; max-width:560px; display:flex; justify-content:space-between; gap:2px; padding:8px 8px; border-radius:24px; background:rgba(16,15,13,.78); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border:1px solid rgba(255,255,255,.10); box-shadow:0 14px 40px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06); }
-  .bn-btn { flex:1; background:transparent; border:none; color:#9c9689; display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0 5px; border-radius:16px; font-family:var(--font-ui); font-size:10.5px; font-weight:600; letter-spacing:.03em; cursor:pointer; position:relative; }
+  .manage-row { display:none !important; }
+  .bn-btn { flex:1; background:transparent; border:none; color:#9c9689; display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0 5px; border-radius:16px; font-family:var(--font-ui); font-size:10px; font-weight:600; letter-spacing:.01em; cursor:pointer; position:relative; min-width:0; }
   .bn-btn svg { width:22px; height:22px; }
   .bn-btn.on { color:var(--amber-2); background:linear-gradient(180deg, rgba(230,174,79,.18), rgba(230,174,79,.05)); }
   .bn-btn:active { color:#fff; }
@@ -1330,6 +1331,7 @@
         <button type="button" class="bn-btn" data-nav="setlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Setlist<span class="bn-badge" id="bn-badge"></span></button>
         <button type="button" class="bn-btn" data-nav="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</button>
         <button type="button" class="bn-btn" data-nav="medleys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg>Medleys</button>
+        <button type="button" class="bn-btn" data-nav="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Adicionar</button>
         <button type="button" class="bn-btn" data-nav="tuner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7"/><path d="M7 5a8 8 0 1 0 10 0"/><circle cx="12" cy="14" r="2"/></svg>Afinador</button>
       </div></nav>
       <div id="selection-bar" class="selection-bar">
@@ -3820,7 +3822,7 @@
     });
   }
 
-  async function pdfToLines(file) {
+  async function pdfToLines(file, filterDiagrams) {
     await loadPdfJs();
     const buf = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
@@ -3836,7 +3838,7 @@
     }
     // Remove os DIAGRAMAS DE ACORDES (quadrinhos com nome do acorde, bolinhas e números de dedos/trastes):
     // o texto da cifra tem sempre o mesmo tamanho de fonte; diagramas usam fontes maiores (nome) e bem menores (números).
-    (function() {
+    if (filterDiagrams !== false) (function() {
       const hh = {};
       pages.forEach(function(its) { its.forEach(function(it) {
         if (/[×✕✗●○◦•⚫⚪]/.test(it.s)) return;
@@ -3846,12 +3848,18 @@
       if (!bodyH) return;
       let topBody = -Infinity; // y do primeiro texto "normal" da página 1 (acima dele fica o título grande)
       pages[0].forEach(function(it) { if (Math.abs(it.sz - bodyH) < 0.6 && it.y > topBody) topBody = it.y; });
+      const GLYPH = /[×✕✗●○◦•⚫⚪]/;
+      const CHORDY = /^[A-G][#b♯♭]?(?:m|M|maj|min|dim|aug|sus|add|º|°|\+|-)?[0-9]{0,2}(?:\/[A-G][#b♯♭]?)?$/;
+      let bigCh = 0, bodyCh = 0; // se os ACORDES da música usam fonte maior que a letra, não são diagramas
+      pages.forEach(function(its) { its.forEach(function(it) { if (CHORDY.test(it.s.trim())) { if (it.sz > bodyH * 1.12) bigCh++; else if (it.sz >= bodyH * 0.85) bodyCh++; } }); });
+      const dropBig = bigCh < (bigCh + bodyCh) * 0.5;
       pages = pages.map(function(its, pi) {
         return its.filter(function(it) {
-          const h = it.sz;
-          if (h < bodyH * 0.85) return false;                                  // números pequenos (dedos, trastes, 1 2 3 4)
-          if (h > bodyH * 1.12) return pi === 0 && it.y > topBody;           // maiores: só o título/artista da 1ª página
-          return !/[×✕✗●○◦•⚫⚪]/.test(it.s);                                // bolinhas/X dos braços
+          const t = it.s.trim();
+          if (GLYPH.test(t)) return false;                                                   // bolinhas / X dos braços
+          if (it.sz < bodyH * 0.85) return !/^[0-9xX×]{1,2}$/.test(t);                       // números pequenos (dedos, trastes)
+          if (it.sz > bodyH * 1.12) return !(dropBig && CHORDY.test(t) && !(pi === 0 && it.y > topBody)); // nomes grandes dos diagramas
+          return true;
         });
       });
     })();
@@ -3919,9 +3927,14 @@
   async function convertFile(file) {
     const name = file.name.replace(/\.[^.]+$/, '');
     let lines, meta = '';
-    if (/\.pdf$/i.test(file.name)) { const r = await pdfToLines(file); lines = r.lines; meta = r.meta; }
+    if (/\.pdf$/i.test(file.name)) {
+      let r = await pdfToLines(file, true);
+      if (r.lines.filter(function(l) { return l.trim(); }).length < 4) r = await pdfToLines(file, false); // plano B: sem limpar diagramas
+      lines = r.lines; meta = r.meta;
+    }
     else { lines = decodeText(await file.arrayBuffer()).split(/\r?\n/); }
     const r = splitHeader(cleanLines(lines), meta);
+    if (!String(r.cifra || '').trim()) r.warn = 'Não consegui extrair o texto da cifra deste PDF (pode ser imagem/escaneado). Use "Colar cifra" ou abra o PDF, copie o texto e cole aqui.';
     if (!r.title) {
       const m = name.match(/^(.+?)\s+-\s+(.+)$/);
       if (m) { r.artist = r.artist || m[1].trim(); r.title = m[2].replace(/\s*-\s*Cifra\s*Club.*$/i, '').trim(); } else r.title = name;
@@ -4054,6 +4067,7 @@
       try {
         const r = await convertFile(f);
         const ed = makeEditor({ label: f.name, title: r.title, artist: r.artist, cifra: r.cifra, onDone: function() { importedCount++; refreshCatalog(); refreshQueueSummary(); }, onCancel: refreshQueueSummary });
+        if (r.warn) { const stt = ed.querySelector('.mg-status'); stt.className = 'mg-status err'; stt.textContent = r.warn; }
         queue.replaceChild(ed, holder);
       } catch (err) {
         holder.innerHTML = '<div class="mg-file">' + esc(f.name) + '</div><div class="mg-status err">Não consegui converter este arquivo: ' + esc(err.message || err) + '</div><div class="mg-hint">Dica: PDFs escaneados/foto não funcionam. Use PDF de texto (ex.: exportado do Cifra Club) ou cole a cifra manualmente.</div>';
@@ -4636,12 +4650,48 @@
       else if (a === 'agenda') click('open-agenda-btn');
       else if (a === 'medleys') click('open-medleys-btn');
       else if (a === 'tuner') click('tuner-open-btn');
+      else if (a === 'add') click('manage-open-btn');
     });
   });
   setInterval(function() {
     const n = (typeof selectedIds !== 'undefined' && selectedIds.length) || 0;
     badge.textContent = n; badge.style.display = n ? 'flex' : 'none';
   }, 700);
+})();
+</script>
+
+<style>
+  .home-btn { margin-left:auto; flex:0 0 auto; background:#161616 !important; border:1px solid rgba(230,174,79,.35) !important; color:var(--amber-2,#F6D58E) !important; border-radius:50%; width:40px; height:40px; font-size:17px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+  .home-btn.small { width:36px; height:36px; margin:0 8px 0 auto; }
+  .mg-top .home-btn, .tuner-top .home-btn { margin-left:auto; margin-right:10px; }
+</style>
+<script>
+// ===================== Botão "Início" em todas as telas =====================
+(function() {
+  const OVERLAYS = ['agenda', 'medleys', 'histedit', 'manage'];
+  function goHome() {
+    OVERLAYS.forEach(function(id) { const e = document.getElementById(id); if (e) e.classList.remove('show'); });
+    const tn = document.getElementById('tuner'); if (tn && tn.classList.contains('show')) { const c = document.getElementById('tuner-close'); if (c) c.click(); }
+    const mt = document.getElementById('metro'); if (mt && mt.classList.contains('show')) { const c = document.getElementById('metro-close'); if (c) c.click(); }
+    ['share-modal', 'ficha-modal'].forEach(function(id) { const e = document.getElementById(id); if (e) e.classList.remove('show'); });
+    try { if (typeof stopAutoScroll === 'function') stopAutoScroll(); } catch (e) {}
+    try { selectionMode = false; } catch (e) {}
+    showOnly('list'); if (location.hash && location.hash !== '#/') location.hash = '#/';
+    try { updateSetlistSelectButton(); renderList(); } catch (e) {}
+  }
+  function mk(cls) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'home-btn' + (cls ? ' ' + cls : ''); b.setAttribute('aria-label', 'Ir para o início'); b.title = 'Início'; b.textContent = '🏠';
+    b.addEventListener('click', goHome); return b;
+  }
+  // telas (cabeçalho com a seta de voltar)
+  ['screen-song', 'screen-setlist', 'screen-history'].forEach(function(id) {
+    const r = document.querySelector('#' + id + ' .song-header .row1'); if (r) r.appendChild(mk());
+  });
+  // janelas (agenda, medleys, editar setlist, portal, afinador)
+  ['agenda', 'medleys', 'histedit', 'manage'].forEach(function(id) {
+    const t = document.querySelector('#' + id + ' .mg-top'), x = t && t.lastElementChild; if (t && x) t.insertBefore(mk('small'), x);
+  });
+  const tt = document.querySelector('#tuner .tuner-top'); if (tt) tt.insertBefore(mk('small'), tt.lastElementChild);
 })();
 </script>
 </body>
