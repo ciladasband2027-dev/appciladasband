@@ -1264,6 +1264,95 @@
   #song-list .song-item:nth-child(2) { animation-delay:.03s } #song-list .song-item:nth-child(3) { animation-delay:.06s } #song-list .song-item:nth-child(4) { animation-delay:.09s } #song-list .song-item:nth-child(5) { animation-delay:.12s }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
   </style>
+<style>
+/* ===== v5: salvar setlist, apresentação, modo palco, registro de shows ===== */
+.tool-btn.tool-primary { background:linear-gradient(180deg,#F6EFE0,#E3DAC6) !important; color:#0A0A0A !important; border-color:transparent !important; font-weight:700; }
+.v5-ov { position:fixed; inset:0; z-index:5800; background:rgba(0,0,0,.62); display:none; align-items:center; justify-content:center; padding:18px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.v5-ov.show { display:flex; }
+.v5-card { width:100%; max-width:440px; max-height:92vh; overflow:auto; background:linear-gradient(160deg,#16140f,#0d0c0a); border:1px solid rgba(230,174,79,.25); border-radius:22px; padding:20px; color:#EFEBE3; box-shadow:0 24px 70px rgba(0,0,0,.7); }
+.v5-card h3 { font-family:var(--font-head); font-size:21px; margin:0 0 4px; color:#F4F1EA; }
+.v5-hint { color:#8E8A82; font-size:12.5px; margin:0 0 6px; line-height:1.4; }
+.v5-card label { display:block; font-size:12px; color:#8E8A82; margin-top:12px; letter-spacing:.04em; }
+.v5-card input[type=text], .v5-card input[type=date], .v5-card input[type=time], .v5-card input[type=password], .v5-card textarea, .v5-card select { width:100%; background:#0F0F0F; color:#EFEBE3; border:1px solid #2F2F2F; border-radius:10px; padding:11px 12px; font-size:15px; margin-top:5px; font-family:var(--font-ui); color-scheme:dark; }
+.v5-card textarea { resize:vertical; }
+.v5-two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.v5-chk { display:flex !important; align-items:center; gap:9px; font-size:13.5px !important; color:#D8D3C6 !important; letter-spacing:0 !important; margin-top:9px !important; }
+.v5-chk input { width:auto !important; margin:0 !important; }
+.v5-chk[hidden] { display:none !important; }
+.v5-shows { margin-top:6px; border:1px solid #262626; border-radius:12px; padding:4px 10px; background:#0d0d0d; }
+.v5-sum { margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(230,174,79,.10); border:1px solid rgba(230,174,79,.28); font-size:13px; color:#F6D58E; }
+.v5-act { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+.v5-act .mg-btn { flex:1 1 auto; }
+.v5-err { color:#ff8a80; font-size:13px; margin-top:10px; min-height:1em; }
+/* Apresentação */
+#pres { position:fixed; inset:0; z-index:5700; background:#050505; display:none; flex-direction:column; color:#F4F1EA; }
+#pres.show { display:flex; }
+.pres-top { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid #222; background:#000; flex:0 0 auto; flex-wrap:wrap; }
+.pres-top h2 { font-family:var(--font-head); font-size:18px; margin:0; flex:1; min-width:120px; }
+.pres-top .mg-mini, .pres-bar .mg-btn { font-family:var(--font-ui); }
+.pres-opts { display:flex; gap:8px; padding:10px 14px; flex-wrap:wrap; align-items:center; background:#0b0b0b; border-bottom:1px solid #1d1d1d; flex:0 0 auto; font-size:13px; color:#B9B3A6; }
+.pres-opts input[type=text] { flex:1 1 140px; min-width:120px; background:#101010; color:#EFEBE3; border:1px solid #2a2a2a; border-radius:9px; padding:8px 10px; font-size:13px; }
+.pres-seg button { background:#121212; color:#B9B3A6; border:1px solid #2A2A2A; padding:7px 12px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:var(--font-ui); }
+.pres-seg button:first-child { border-radius:999px 0 0 999px; } .pres-seg button:last-child { border-radius:0 999px 999px 0; }
+.pres-seg button.on { background:#ECE7DC; color:#0A0A0A; border-color:#ECE7DC; }
+.pres-scroll { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; }
+.pres-bar { display:flex; gap:8px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:#000; border-top:1px solid #222; flex:0 0 auto; }
+.pres-bar .mg-btn { flex:1; }
+.pv { max-width:520px; margin:0 auto; min-height:100%; }
+.pv-dark { background:radial-gradient(90% 30% at 50% 0,rgba(246,213,142,.20),transparent 62%),#08080A; color:#F4F1EA; padding:30px 20px 34px; }
+.pv-dark .pv-logo { display:block; width:190px; height:190px; margin:6px auto 0; mix-blend-mode:screen; border-radius:50%; }
+.pv-h1 { font-family:var(--font-head); font-weight:700; text-align:center; font-size:30px; margin-top:18px; }
+.pv-name { text-align:center; color:#F6D58E; font-family:var(--font-head); font-size:17px; margin-top:6px; }
+.pv-card { display:flex; justify-content:space-between; gap:6px; text-align:center; margin-top:18px; padding:15px 12px; border-radius:20px; background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.09); }
+.pv-card div { flex:1; min-width:0; } .pv-card small { display:block; color:#8e8a82; font-size:10px; letter-spacing:.14em; text-transform:uppercase; margin-bottom:5px; } .pv-card b { font-family:var(--font-head); font-size:16px; display:block; overflow-wrap:anywhere; }
+.pv-rule { height:1px; margin:20px 30px 0; background:linear-gradient(90deg,transparent,#E6AE4F,transparent); opacity:.6; }
+.pv-sec { color:#8e8a82; font-size:11px; letter-spacing:.2em; text-transform:uppercase; margin:26px 4px 10px; text-align:center; }
+.pv-dark .pv-row { display:flex; align-items:center; gap:13px; padding:10px 13px; border-radius:14px; margin-bottom:7px; background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.015)); border:1px solid rgba(255,255,255,.07); }
+.pv-dark .pv-n { width:30px; height:30px; border-radius:50%; border:1.5px solid #E6AE4F; color:#F6D58E; background:rgba(230,174,79,.08); display:flex; align-items:center; justify-content:center; font-family:var(--font-head); font-weight:700; font-size:12px; flex:0 0 auto; }
+.pv-t b { font-family:var(--font-head); font-weight:600; font-size:15.5px; display:block; } .pv-t small { color:#8e8a82; font-size:12px; }
+.pv-dark .pv-row.med { border-color:rgba(230,174,79,.45); background:linear-gradient(145deg,rgba(230,174,79,.18),rgba(230,174,79,.04)); } .pv-dark .pv-row.med small { color:#d9c08a; }
+.pv-foot { text-align:center; margin-top:22px; color:#8e8a82; font-size:12px; letter-spacing:.05em; white-space:pre-line; }
+.pv-light { background:#F5F0E6; color:#16130e; padding:0 0 26px; }
+.pv-light .pv-band { background:#000; padding:22px 24px 16px; text-align:center; } .pv-light .pv-band img { width:108px; height:108px; } .pv-light .pv-band p { color:#E6AE4F; letter-spacing:.4em; font-size:10px; font-weight:600; margin-top:6px; }
+.pv-light .pv-meta { display:flex; justify-content:space-between; gap:10px; padding:14px 26px 4px; } .pv-light .pv-meta small { display:block; color:#8a8372; font-size:9.5px; letter-spacing:.16em; text-transform:uppercase; } .pv-light .pv-meta b { font-family:var(--font-head); font-size:16px; }
+.pv-light .pv-name { color:#a07a2c; margin-top:12px; }
+.pv-light .pv-sec { color:#a07a2c; font-family:var(--font-head); margin:14px 0 6px; }
+.pv-light .pv-list { padding:0 26px; } .pv-light .pv-row { display:flex; align-items:baseline; gap:14px; padding:8px 0; border-bottom:1px solid #d9d0bd; }
+.pv-light .pv-n { font-family:var(--font-head); font-weight:700; color:#c3922f; width:24px; font-size:13px; } .pv-light .pv-t small { color:#7a7363; }
+.pv-light .pv-row.med { background:linear-gradient(90deg,rgba(195,146,47,.18),transparent); margin:0 -10px; padding-left:10px; padding-right:10px; border-radius:6px; }
+.pv-light .pv-foot { color:#7a7363; }
+/* Modo palco */
+#stage { position:fixed; inset:0; z-index:5750; background:#000; color:#EFEBE3; display:none; flex-direction:column; user-select:none; -webkit-user-select:none; }
+#stage.show { display:flex; }
+.st-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:calc(7px + env(safe-area-inset-top)) 12px 6px; background:#050505; border-bottom:2px solid #2b2b2b; flex:0 0 auto; cursor:pointer; }
+.st-l { min-width:0; } .st-title { font-family:var(--font-ui); font-weight:800; font-size:19px; line-height:1.15; color:#F6D58E; text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st-sub { font-size:14px; color:#E6AE4F; font-weight:600; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.st-r { text-align:right; flex:0 0 auto; font-size:17px; font-weight:700; line-height:1.35; color:#EFEBE3; font-variant-numeric:tabular-nums; } .st-r i { font-style:normal; color:#E6AE4F; margin-right:4px; }
+.st-ctl { display:none; gap:8px; padding:8px 10px; background:#0d0d0d; border-bottom:1px solid #262626; flex:0 0 auto; flex-wrap:wrap; align-items:center; }
+.st-ctl.show { display:flex; } .st-ctl button { background:#181818; color:#EFEBE3; border:1px solid #333; border-radius:10px; padding:9px 12px; font-size:14px; font-weight:700; cursor:pointer; font-family:var(--font-ui); } .st-ctl .x { background:#3a1212; border-color:#6b2020; margin-left:auto; } .st-ctl span { color:#8E8A82; font-size:12px; }
+.st-view { flex:1; overflow:hidden; position:relative; touch-action:pan-y; }
+.st-track { display:flex; height:100%; transition:transform .22s ease, opacity .22s ease; will-change:transform; }
+.st-page { flex:0 0 100%; width:100%; height:100%; overflow:hidden; padding:6px 12px; box-sizing:border-box; font-family:var(--font-mono); line-height:1.38; color:#EFEBE3; }
+.st-page .cifra-line { overflow:visible; }
+#st-measure { position:absolute; left:-99999px; top:0; visibility:hidden; box-sizing:border-box; padding:6px 12px; font-family:var(--font-mono); line-height:1.38; }
+#st-measure .cifra-line { overflow:visible; }
+.st-edge { position:absolute; bottom:8px; color:#6f6b62; font-size:11px; pointer-events:none; } .st-edge.l { left:12px; } .st-edge.r { right:12px; }
+/* Registro do show */
+#rec { position:fixed; inset:0; z-index:5600; background:radial-gradient(100% 40% at 50% 0%, rgba(246,213,142,.07), transparent 60%), #09090B; display:none; flex-direction:column; color:#EFEBE3; }
+#rec.show { display:flex; }
+#rec-body { flex:1; overflow:auto; padding:16px 16px 40px; -webkit-overflow-scrolling:touch; }
+.rec-files .rf { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #1f1f1f; font-size:13.5px; } .rec-files .rf:last-child { border-bottom:0; }
+.rec-files .rf .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .rec-files .rf small { color:#8E8A82; }
+.rec-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }
+.rec-grid .th { position:relative; aspect-ratio:1; border-radius:10px; overflow:hidden; background:#151515; border:1px solid #262626; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:11px; color:#8E8A82; text-align:center; padding:4px; }
+.rec-grid .th img { width:100%; height:100%; object-fit:cover; display:block; }
+.rec-prog { margin-top:10px; font-size:13px; color:#F6D58E; }
+.rec-prog .bar { height:6px; border-radius:99px; background:#1d1d1d; overflow:hidden; margin-top:6px; } .rec-prog .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#E6AE4F,#F6D58E); transition:width .2s; }
+.v5-lb { position:fixed; inset:0; z-index:6000; background:rgba(0,0,0,.92); display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; }
+.v5-lb.show { display:flex; } .v5-lb img { max-width:100%; max-height:76vh; border-radius:12px; }
+.ag-link { display:inline-block; margin-top:3px; font-size:11.5px; color:#F6D58E; }
+
+</style>
 </head>
 <body>
   <div id="app">
@@ -1408,6 +1497,7 @@
         <div class="si-row">
           <span class="si-chip" id="si-key"></span><span class="si-chip" id="si-bpm" style="display:none;"></span><span class="si-chip" id="si-dur" style="display:none;"></span>
           <span class="si-spacer"></span>
+          <button class="si-btn" id="si-stage" type="button">⛶ Tela cheia</button>
           <button class="si-btn" id="si-savekey" type="button">💾 Tom da banda</button>
           <button class="si-btn" id="si-metro" type="button">🥁 Metrônomo</button>
           <button class="si-btn" id="si-edit" type="button">📋 Ficha</button>
@@ -1431,11 +1521,14 @@
           </div>
         </div>
         <div class="toolbar">
+          <button class="tool-btn tool-primary" id="setlist-save-btn" type="button">💾 Salvar setlist</button>
+          <button class="tool-btn" id="setlist-pres-btn" type="button">🎤 Apresentação</button>
+          <button class="tool-btn" id="setlist-stage-btn" type="button">⛶ Modo palco</button>
           <button class="tool-btn" id="setlist-add-btn">+ Adicionar música</button>
           <button class="tool-btn" id="setlist-clear-btn"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Criar Nova Lista</button>
-          <button class="tool-btn" id="setlist-history-btn"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Setlists Anteriores</button>
+          <button class="tool-btn" id="setlist-history-btn"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Setlists salvos</button>
           <button class="tool-btn" id="setlist-share-btn">🔗 Compartilhar</button>
-          <button class="tool-btn" id="setlist-pdf-btn"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Gerar PDF</button>
+          <button class="tool-btn" id="setlist-pdf-btn"><svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> PDF com cifras</button>
         </div>
       </div>
       <div class="setlist-notes"><textarea id="setlist-notes-input" rows="2" maxlength="800" placeholder="📝 Observações do show (ex.: sem pausa entre a 3 e a 4, bis: Última Música)"></textarea></div>
@@ -1454,7 +1547,7 @@
         <div class="row1">
           <button class="back-btn" id="history-back-btn" aria-label="Voltar">←</button>
           <div class="titles">
-            <div class="t" id="history-title">Setlists Anteriores</div>
+            <div class="t" id="history-title">Setlists salvos</div>
             <div class="a" id="history-subtitle"></div>
           </div>
         </div>
@@ -2045,6 +2138,7 @@
   function criarNovaLista() {
     const ok = confirm('Isso vai guardar a lista atual no histórico e começar uma nova do zero. Tem certeza?');
     if (!ok) return;
+    if (window.bandSave) window.bandSave.setCurrent(null);
     const params = new URLSearchParams();
     params.set('action', 'archiveAndReset');
     params.set('selection', JSON.stringify(selectedIds));
@@ -3010,7 +3104,7 @@
     location.hash = '';
   });
 
-  // ---------- Setlists Anteriores (histórico) ----------
+  // ---------- Setlists salvos (histórico) ----------
   let historyDetailIndex = -1;
 
   function renderHistoryList() {
@@ -3020,11 +3114,11 @@
     document.getElementById('history-toolbar').style.display = setlistHistory.length ? 'flex' : 'none';
     clearAllBtn.disabled = !isFull;
     clearAllBtn.classList.toggle('locked', !isFull);
-    document.getElementById('history-title').textContent = 'Setlists Anteriores';
+    document.getElementById('history-title').textContent = 'Setlists salvos';
     document.getElementById('history-subtitle').textContent = setlistHistory.length + (setlistHistory.length === 1 ? ' setlist registrado' : ' setlists registrados');
     const container = document.getElementById('history-content');
     if (setlistHistory.length === 0) {
-      container.innerHTML = '<div class="empty-state"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Nenhum setlist arquivado ainda.<br>Toda vez que você clicar em "Criar Nova Lista" com músicas escolhidas, o setlist anterior aparece aqui.</div>';
+      container.innerHTML = '<div class="empty-state"><svg class="icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Nenhum setlist salvo ainda.<br>Monte um setlist e toque em "Salvar setlist". Ao usar "Criar Nova Lista", a lista anterior também vem pra cá.</div>';
       return;
     }
     let html = '';
@@ -3034,8 +3128,8 @@
       const localLabel = entry.local ? (' · ' + entry.local) : '';
       html += '<div class="setlist-row history-entry" data-idx="' + idx + '">' +
         '<div class="info" style="flex:1; min-width:0;">' +
-          '<div class="title">' + escapeHtml(dateLabel) + escapeHtml(timeLabel) + '</div>' +
-          '<div class="artist">' + entry.selection.length + (entry.selection.length === 1 ? ' música' : ' músicas') + escapeHtml(localLabel) + '</div>' +
+          '<div class="title">' + escapeHtml(entry.name ? entry.name : (dateLabel + timeLabel)) + '</div>' +
+          '<div class="artist">' + (entry.name ? escapeHtml(dateLabel + timeLabel) + ' · ' : '') + entry.selection.length + (entry.selection.length === 1 ? ' música' : ' músicas') + escapeHtml(localLabel) + ((entry.showIds && entry.showIds.length) ? ' · 📅 na agenda' : '') + '</div>' +
         '</div>' +
         '<button class="remove-btn' + (isFull ? '' : ' locked') + '" data-del-idx="' + idx + '" ' + (isFull ? '' : 'disabled') + ' aria-label="Excluir">' +
           (isFull ?
@@ -3086,12 +3180,13 @@
     document.getElementById('history-toolbar').style.display = 'none';
     const entry = setlistHistory[idx];
     if (!entry) return;
-    document.getElementById('history-title').textContent = entry.date ? formatDateBR(entry.date) : 'Setlist arquivado';
-    document.getElementById('history-subtitle').textContent = (entry.local || '') + (entry.time ? (' · ' + entry.time) : '');
+    document.getElementById('history-title').textContent = entry.name || (entry.date ? formatDateBR(entry.date) : 'Setlist arquivado');
+    document.getElementById('history-subtitle').textContent = (entry.name && entry.date ? formatDateBR(entry.date) + ' · ' : '') + (entry.local || '') + (entry.time ? (' · ' + entry.time) : '');
 
     let html = '<button id="history-use-btn" class="sel-btn sel-btn-primary" style="width:100%; margin-bottom:14px;">' +
       '<svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Usar este setlist de novo</button>' +
-      '<button id="history-edit-btn" class="sel-btn sel-btn-ghost" style="width:100%; margin:-4px 0 14px;">✏️ Editar este setlist</button>';
+      '<button id="history-edit-btn" class="sel-btn sel-btn-ghost" style="width:100%; margin:-4px 0 10px;">✏️ Editar este setlist</button>' +
+      '<div style="display:flex; gap:8px; margin:0 0 14px;"><button id="history-pres-btn" class="sel-btn sel-btn-ghost" style="flex:1;">🎤 Apresentação</button><button id="history-stage-btn" class="sel-btn sel-btn-ghost" style="flex:1;">⛶ Modo palco</button></div>';
     entry.selection.forEach(function(id, i) {
       const song = SONGS.find(function(s) { return s.id === id; });
       if (!song) return;
@@ -3108,6 +3203,8 @@
     container.innerHTML = html;
 
     document.getElementById('history-edit-btn').addEventListener('click', function() { window.openHistoryEditor(idx); });
+    document.getElementById('history-pres-btn').addEventListener('click', function() { window.bandPres.open(window.bandPres.fromEntry(entry)); });
+    document.getElementById('history-stage-btn').addEventListener('click', function() { window.bandStage.open(entry.selection.slice(), 0); });
     document.getElementById('history-use-btn').addEventListener('click', function() {
       if (!confirm('Isso vai substituir o setlist atual por este (o atual, se tiver músicas, também vai pro histórico). Continuar?')) return;
       const params = new URLSearchParams();
@@ -3122,7 +3219,8 @@
         .then(function(res) { return res.json(); })
         .then(function() {
           selectedIds = entry.selection.slice();
-          setlistLocal = entry.local || '';
+          setlistLocal = entry.local || ''; setlistDate = entry.date || ''; setlistTime = entry.time || ''; setlistNotes = entry.notes || '';
+          if (window.bandSave) window.bandSave.setCurrent(entry);
           syncSetlistToServer();
           showOnly('setlist');
           renderSetlistList();
@@ -3226,6 +3324,11 @@
     return idx !== -1 ? src.slice(idx + 7) : '';
   }
 
+  function pdfBlackPage(doc) {
+    doc.setFillColor(0, 0, 0);
+    doc.rect(0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), 'F');
+  }
+
   function printCifraPdf(doc, cifraText, startY, marginLeft, usableWidth, pageH, bottomMargin) {
     const lines = cifraText.split('\n');
     const baseSize = 9;
@@ -3234,6 +3337,7 @@
     lines.forEach(function(line) {
       if (y > pageH - bottomMargin) {
         doc.addPage();
+        pdfBlackPage(doc);
         y = 20;
       }
       doc.setFont('courier', 'normal');
@@ -3245,7 +3349,7 @@
         size = Math.max(5, baseSize * (usableWidth / w));
         doc.setFontSize(size);
       }
-      doc.setTextColor(35, 36, 39);
+      doc.setTextColor(255, 255, 255);
       doc.text(text, marginLeft, y);
       y += lineHeight;
     });
@@ -3296,10 +3400,11 @@
     // ---- Índice ----
     const ordered = selectedIds.slice();
     doc.addPage();
+    pdfBlackPage(doc);
     let y = 22;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(15);
-    doc.setTextColor(36, 27, 51);
+    doc.setTextColor(255, 255, 255);
     doc.text('Ordem das músicas', marginLeft, y);
     y += 10;
     ordered.forEach(function(id, i) {
@@ -3308,11 +3413,11 @@
       const numLabel = String(i + 1).padStart(2, '0') + '.';
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10.5);
-      doc.setTextColor(90, 86, 78);
+      doc.setTextColor(230, 174, 79);
       doc.text(numLabel, marginLeft, y);
       const titleX = marginLeft + 14;
       doc.setFont('helvetica', 'normal');
-      doc.setTextColor(36, 27, 51);
+      doc.setTextColor(255, 255, 255);
       let titleText = song.title + (song.artist ? ' — ' + pdfArtist(song) : '') + (song.isMedley ? '' : '  (nº ' + song.page + ')');
       const maxTitleWidth = (pageW - marginLeft) - titleX;
       while (doc.getTextWidth(titleText) > maxTitleWidth && titleText.length > 10) {
@@ -3320,7 +3425,7 @@
       }
       doc.text(titleText, titleX, y);
       y += 7;
-      if (y > pageH - 20) { doc.addPage(); y = 22; }
+      if (y > pageH - 20) { doc.addPage(); pdfBlackPage(doc); y = 22; }
     });
 
     // ---- Cada música em sua página ----
@@ -3328,28 +3433,27 @@
       const song = SONGS.find(function(s) { return s.id === id; });
       if (!song) return;
       doc.addPage();
+      pdfBlackPage(doc);
       let sy = 20;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
-      doc.setFillColor(0, 0, 0);
-      doc.rect(0, 0, pageW, 16, 'F');
-      doc.setTextColor(255, 255, 255);
+      doc.setTextColor(230, 174, 79);
       doc.text('MÚSICA ' + (i + 1) + ' DE ' + ordered.length, marginLeft, 10.5);
       sy = 26;
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(15);
-      doc.setTextColor(36, 27, 51);
+      doc.setTextColor(255, 255, 255);
       doc.text(song.title, marginLeft, sy);
       sy += 6;
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
-      doc.setTextColor(133, 120, 156);
+      doc.setTextColor(185, 179, 166);
       doc.text((song.artist ? pdfArtist(song) + '  ·  ' : '') + (song.isMedley ? 'medley no repertório' : 'nº ' + song.page + ' do repertório'), marginLeft, sy);
       sy += 8;
       const metaLine = songMetaLine(song);
-      if (metaLine) { doc.setFontSize(9); doc.setTextColor(90, 86, 78); doc.text(metaLine, marginLeft, sy); sy += 5; }
+      if (metaLine) { doc.setFontSize(9); doc.setTextColor(185, 179, 166); doc.text(metaLine, marginLeft, sy); sy += 5; }
       if (song.notes) {
-        doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(90, 86, 78);
+        doc.setFont('helvetica', 'italic'); doc.setFontSize(9); doc.setTextColor(185, 179, 166);
         const nl = doc.splitTextToSize('Obs.: ' + song.notes, usableWidth); doc.text(nl, marginLeft, sy); sy += nl.length * 4.2 + 2;
         doc.setFont('helvetica', 'normal');
       }
@@ -4216,21 +4320,22 @@
 
   function tabsBar() {
     const d = document.createElement('div'); d.className = 'mg-tabs';
-    [['shows', 'Shows'], ['venues', 'Locais']].forEach(function(t) {
+    [['shows', 'Shows'], ['done', 'Realizados'], ['venues', 'Locais']].forEach(function(t) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-tab' + (tab === t[0] ? ' on' : ''); b.textContent = t[1];
       b.addEventListener('click', function() { tab = t[0]; render(); }); d.appendChild(b);
     });
     return d;
   }
-  function render() { body.innerHTML = ''; body.appendChild(tabsBar()); if (tab === 'shows') renderShows(); else renderVenues(); }
+  function render() { body.innerHTML = ''; body.appendChild(tabsBar()); if (tab === 'shows') renderShows(); else if (tab === 'done') renderDone(); else renderVenues(); }
 
   function statusChip(st) { return st === 'realizado' ? '<span class="ag-chip done">Realizado</span>' : st === 'cancelado' ? '<span class="ag-chip">Cancelado</span>' : '<span class="ag-chip">Agendado</span>'; }
   function showRow(sh) {
     const row = document.createElement('div'); row.className = 'ag-row' + (sh.status === 'cancelado' ? ' cancel' : '');
     const x = dm(sh.date);
     row.innerHTML = '<div class="ag-date"><b>' + x.d + '</b><span>' + x.m + '</span></div><div class="ag-main"><div class="ag-t">' + esc(sh.venueName || 'Local a definir') + '</div><div class="ag-s">' +
-      esc((sh.time ? sh.time + ' · ' : '') + (sh.setlist.length ? sh.setlist.length + ' músicas no setlist' : 'sem setlist')) + '</div></div>' + statusChip(sh.status);
+      esc((sh.time ? sh.time + ' · ' : '') + (sh.setlist.length ? (sh.setlistName ? '🎵 ' + sh.setlistName + ' · ' : '') + sh.setlist.length + ' músicas' : 'sem setlist')) + '</div></div>' + statusChip(sh.status);
     row.addEventListener('click', function() {
+      if (sh.status === 'realizado') { window.openShowRecord(sh); return; }
       if (row.nextSibling && row.nextSibling.classList && row.nextSibling.classList.contains('mg-card')) { row.nextSibling.remove(); return; }
       const ed = editor(sh); row.parentNode.insertBefore(ed, row.nextSibling);
     });
@@ -4241,17 +4346,25 @@
     const holder = document.createElement('div');
     add.addEventListener('click', function() { holder.innerHTML = ''; holder.appendChild(editor(null)); });
     body.appendChild(add); body.appendChild(holder);
-    const shows = (agendaCache && agendaCache.shows) || [], today = todayStr();
-    const up = shows.filter(function(s) { return s.date >= today; }).sort(function(a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
-    const past = shows.filter(function(s) { return s.date < today; }).sort(function(a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+    const shows = ((agendaCache && agendaCache.shows) || []), today = todayStr();
+    const up = shows.filter(function(s) { return s.date >= today && s.status !== 'realizado'; }).sort(function(a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+    const past = shows.filter(function(s) { return s.date < today || s.status === 'realizado'; }).filter(function(s) { return !(s.date >= today && s.status !== 'realizado'); }).sort(function(a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+    const pastAll = past.length; past.length = Math.min(past.length, 10);
     if (!shows.length) { const e = document.createElement('div'); e.className = 'mg-empty'; e.textContent = 'Nenhum show na agenda ainda. Toque em “Novo show”.'; body.appendChild(e); return; }
     if (up.length) { const h = document.createElement('div'); h.className = 'ag-sec'; h.textContent = 'Próximos'; body.appendChild(h); up.forEach(function(s) { body.appendChild(showRow(s)); }); }
-    if (past.length) { const h = document.createElement('div'); h.className = 'ag-sec'; h.textContent = 'Anteriores'; body.appendChild(h); past.forEach(function(s) { body.appendChild(showRow(s)); }); }
+    if (past.length) { const h = document.createElement('div'); h.className = 'ag-sec'; h.textContent = 'Últimos shows' + (pastAll > 10 ? ' (10 mais recentes — o histórico completo está em “Realizados”)' : '') + ' · toque num show que passou para marcar como realizado'; body.appendChild(h); past.forEach(function(s) { body.appendChild(showRow(s)); }); }
+  }
+
+  function renderDone() {
+    const done = ((agendaCache && agendaCache.shows) || []).filter(function(x) { return x.status === 'realizado'; }).sort(function(a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+    const hint = document.createElement('div'); hint.className = 'mg-empty'; hint.style.textAlign = 'left'; hint.textContent = 'Toque em um show realizado para registrar fotos e anotações. Tudo é salvo sozinho no Google Drive.'; body.appendChild(hint);
+    if (!done.length) { const e = document.createElement('div'); e.className = 'mg-empty'; e.textContent = 'Nenhum show realizado ainda. Em “Shows”, abra um show e toque em “Marcar como realizado”.'; body.appendChild(e); return; }
+    done.forEach(function(s) { body.appendChild(showRow(s)); });
   }
 
   function editor(sh) {
     const isNew = !sh; sh = sh || { id: 0, date: todayStr(), time: '', venueName: '', venueId: 0, status: 'agendado', notes: '', setlist: [] };
-    let setlist = sh.setlist.slice();
+    let setlist = sh.setlist.slice(), link = { name: sh.setlistName || '', ref: sh.setlistRef || '' }, wantRec = false;
     const el = document.createElement('div'); el.className = 'mg-card';
     el.innerHTML = '<div class="ag-two"><label>Data<input type="date" class="e-date" value="' + esc(sh.date) + '"></label><label>Horário<input type="time" class="e-time" value="' + esc(sh.time) + '"></label></div>' +
       '<label>Local<input type="text" class="e-local" list="ag-venues" placeholder="Escolha um local cadastrado ou digite" value="' + esc(sh.venueName) + '" autocomplete="off"></label>' +
@@ -4265,7 +4378,7 @@
     const st = el.querySelector('.mg-status');
     const btn = function(t, c, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-btn ' + c; b.textContent = t; b.addEventListener('click', f); return b; };
     function info() {
-      el.querySelector('.e-setinfo').textContent = setlist.length ? '🎵 ' + setlist.length + ' música' + (setlist.length > 1 ? 's' : '') + ' no setlist deste show' : '🎵 Este show ainda não tem setlist.';
+      el.querySelector('.e-setinfo').textContent = setlist.length ? '🎵 ' + setlist.length + ' música' + (setlist.length > 1 ? 's' : '') + ' no setlist deste show' + (link.name ? ' · “' + link.name + '”' : '') : '🎵 Este show ainda não tem setlist.';
     }
     const local = el.querySelector('.e-local');
     function checkLocal() {
@@ -4276,19 +4389,25 @@
     const sa = el.querySelector('.ag-set .mg-actions');
     sa.appendChild(btn('Usar setlist atual', 'ghost small', function() {
       if (!selectedIds.length) { toast('O setlist atual está vazio.'); return; }
-      setlist = selectedIds.slice(); info(); toast('Setlist atual copiado para este show — toque em Salvar.');
+      setlist = selectedIds.slice(); const cs = window.bandSave && window.bandSave.current(); link = cs ? { name: cs.name, ref: cs.archivedAt } : { name: '', ref: '' }; info(); toast('Setlist atual copiado para este show — toque em Salvar.');
     }));
     sa.appendChild(btn('Carregar no setlist atual', 'ghost small', function() {
       if (!setlist.length) { toast('Este show não tem setlist.'); return; }
       if (selectedIds.length && !confirm('Isso substitui o setlist atual por este. Continuar?')) return;
       selectedIds = setlist.filter(function(id) { return SONGS.some(function(s) { return s.id === id; }); });
+      if (window.bandSave) window.bandSave.setCurrent(link.ref ? { archivedAt: link.ref, name: link.name } : null);
       setlistDate = el.querySelector('.e-date').value; setlistTime = el.querySelector('.e-time').value; setlistLocal = local.value.trim();
       syncSetlistToServer(); ag.classList.remove('show'); location.hash = '#/setlist'; toast('Setlist carregado');
     }));
     sa.appendChild(btn('🔗 Compartilhar', 'ghost small', function() {
       shareSetlistLink(setlist, el.querySelector('.e-date').value, el.querySelector('.e-time').value, local.value.trim(), el.querySelector('.e-notes').value);
     }));
-    sa.appendChild(btn('Limpar', 'ghost small', function() { setlist = []; info(); }));
+    sa.appendChild(btn('🎤 Apresentação', 'ghost small', function() {
+      if (!setlist.length) { toast('Este show não tem setlist.'); return; }
+      window.bandPres.open({ name: link.name, date: el.querySelector('.e-date').value, time: el.querySelector('.e-time').value, local: local.value.trim(), ids: setlist.slice() });
+    }));
+    sa.appendChild(btn('⛶ Modo palco', 'ghost small', function() { if (!setlist.length) { toast('Este show não tem setlist.'); return; } ag.classList.remove('show'); window.bandStage.open(setlist.slice(), 0); }));
+    sa.appendChild(btn('Limpar', 'ghost small', function() { setlist = []; link = { name: '', ref: '' }; info(); }));
     info();
 
     const act = el.querySelector('.e-main');
@@ -4301,11 +4420,12 @@
       const pre = (!venue && name && el.querySelector('.e-reg').checked) ? openPost({ action: 'upsertVenue', name: name }) : Promise.resolve(null);
       pre.then(function(vr) {
         if (vr && vr.ok) venue = { id: vr.id, name: name };
-        return openPost({ action: 'upsertShow', id: sh.id || undefined, date: date, time: el.querySelector('.e-time').value, venueId: venue ? venue.id : 0, venueName: venue ? venue.name : name, status: el.querySelector('.e-status').value, notes: el.querySelector('.e-notes').value.trim(), setlist: setlist });
-      }).then(function(r) { if (r.error) throw new Error(r.error); toast(isNew ? 'Show adicionado' : 'Show salvo'); return reload(); })
-        .catch(function(e) { busy(false); st.className = 'mg-status err'; st.textContent = (e && e.message) || 'Sem conexão. Tente de novo.'; });
+        return openPost({ action: 'upsertShow', id: sh.id || undefined, date: date, time: el.querySelector('.e-time').value, venueId: venue ? venue.id : 0, venueName: venue ? venue.name : name, status: el.querySelector('.e-status').value, notes: el.querySelector('.e-notes').value.trim(), setlist: setlist, setlistName: link.name, setlistRef: link.ref });
+      }).then(function(r) { if (r.error) throw new Error(r.error); toast(isNew ? 'Show adicionado' : 'Show salvo'); const sid = r.id, rec = wantRec; return reload().then(function() { if (rec) { const s2 = ((agendaCache && agendaCache.shows) || []).filter(function(x) { return x.id === sid; })[0]; if (s2) { tab = 'done'; render(); window.openShowRecord(s2); } } }); })
+        .catch(function(e) { wantRec = false; busy(false); st.className = 'mg-status err'; st.textContent = (e && e.message) || 'Sem conexão. Tente de novo.'; });
     }));
     act.appendChild(btn('Cancelar', 'ghost', function() { el.remove(); }));
+    if (sh.status !== 'realizado') act.appendChild(btn('✅ Marcar como realizado e registrar', 'ghost', function() { el.querySelector('.e-status').value = 'realizado'; wantRec = true; act.querySelector('.mg-btn.primary').click(); }));
     if (!isNew) act.appendChild(btn('Excluir show', 'danger', function() {
       if (!confirm('Excluir este show da agenda?')) return;
       busy(true); openPost({ action: 'deleteShow', id: sh.id }).then(function(r) { if (r.error) throw new Error(r.error); toast('Show excluído'); return reload(); })
@@ -4573,14 +4693,15 @@
     const entry = setlistHistory[idx]; if (!entry) return;
     let items = entry.selection.filter(function(id) { return SONGS.some(function(s) { return s.id === id; }); });
     const el = document.createElement('div'); el.className = 'mg-card';
-    el.innerHTML = '<div class="ag-two"><label>Data<input type="date" class="e-date"></label><label>Horário<input type="time" class="e-time"></label></div>' +
+    el.innerHTML = '<label>Nome do setlist<input type="text" class="e-name" maxlength="80" placeholder="Ex.: Bar do Zé — Janeiro"></label>' +
+      '<div class="ag-two"><label>Data<input type="date" class="e-date"></label><label>Horário<input type="time" class="e-time"></label></div>' +
       '<label>Local<input type="text" class="e-local" list="he-venues" maxlength="120" placeholder="Local do show" autocomplete="off"></label><datalist id="he-venues"></datalist>' +
       '<label>Notas do setlist<textarea class="e-notes" rows="3" maxlength="800" style="font-family:var(--font-ui);white-space:normal;"></textarea></label>' +
       '<label>Músicas, na ordem</label><div class="m-items"></div>' +
       '<div class="mg-actions" style="margin-top:10px;"><button type="button" class="mg-btn ghost small m-add">＋ Adicionar música</button></div>' +
       '<div class="m-picker" style="display:none;"><input type="text" class="m-search" placeholder="Buscar música para adicionar…"><div class="md-pick"></div></div>' +
       '<div class="mg-status"></div><div class="mg-actions m-main" style="margin-top:12px;"></div>';
-    el.querySelector('.e-date').value = entry.date || ''; el.querySelector('.e-time').value = entry.time || '';
+    el.querySelector('.e-name').value = entry.name || ''; el.querySelector('.e-date').value = entry.date || ''; el.querySelector('.e-time').value = entry.time || '';
     el.querySelector('.e-local').value = entry.local || ''; el.querySelector('.e-notes').value = entry.notes || '';
     ensureAgenda(false).then(function() { el.querySelector('#he-venues').innerHTML = ((agendaCache && agendaCache.venues) || []).map(function(v) { return '<option value="' + esc(v.name) + '">'; }).join(''); }).catch(function() {});
     const list = el.querySelector('.m-items'), st = el.querySelector('.mg-status');
@@ -4621,10 +4742,11 @@
     act.appendChild(btn('Salvar alterações', 'primary', function() {
       if (!items.length) { st.className = 'mg-status err'; st.textContent = 'O setlist precisa ter pelo menos 1 música.'; return; }
       busy(true); st.className = 'mg-status'; st.textContent = 'Salvando…';
-      const upd = { date: el.querySelector('.e-date').value, time: el.querySelector('.e-time').value, local: el.querySelector('.e-local').value.trim(), notes: el.querySelector('.e-notes').value.trim() };
-      openPost({ action: 'updateHistory', archivedAt: entry.archivedAt, selection: items, date: upd.date, time: upd.time, local: upd.local, notes: upd.notes }).then(function(r) {
+      const upd = { name: el.querySelector('.e-name').value.trim(), date: el.querySelector('.e-date').value, time: el.querySelector('.e-time').value, local: el.querySelector('.e-local').value.trim(), notes: el.querySelector('.e-notes').value.trim() };
+      openPost({ action: 'updateHistory', archivedAt: entry.archivedAt, name: upd.name, selection: items, date: upd.date, time: upd.time, local: upd.local, notes: upd.notes }).then(function(r) {
         if (r.error) throw new Error(r.error);
-        entry.selection = items.slice(); entry.date = upd.date; entry.time = upd.time; entry.local = upd.local; entry.notes = upd.notes;
+        if (r.history) setlistHistory = r.history; if (r.agenda) agendaCache = r.agenda;
+        entry.name = upd.name; entry.selection = items.slice(); entry.date = upd.date; entry.time = upd.time; entry.local = upd.local; entry.notes = upd.notes;
         ov.classList.remove('show'); toast('Setlist atualizado'); renderHistoryDetail(idx);
       }).catch(function(e) { busy(false); st.className = 'mg-status err'; st.textContent = (e && e.message) || 'Sem conexão. Tente de novo.'; });
     }));
@@ -4697,6 +4819,751 @@
   });
   const tt = document.querySelector('#tuner .tuner-top'); if (tt) tt.insertBefore(mk('small'), tt.lastElementChild);
 })();
+</script>
+<script>
+// ===================== v5: salvar setlist · apresentação (PDF/link) · modo palco · registro dos shows =====================
+(function() {
+  'use strict';
+  const $ = function(id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nrm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }
+  const LS = {
+    get: function(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  function today() { return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function dateLong(iso) { const p = String(iso || '').split('-'); return p.length === 3 ? (parseInt(p[2], 10) + ' ' + MES[parseInt(p[1], 10) - 1] + ' ' + p[0]) : ''; }
+  function songById(id) { return SONGS.find(function(s) { return s.id === id; }); }
+  function mk(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function btn(t, c, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mg-btn ' + c; b.textContent = t; if (f) b.addEventListener('click', f); return b; }
+  function fileSafe(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ._-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); }
+
+  // ---------------------------------------------------------------- fontes de dados do setlist
+  function srcFromState() { const c = curSaved(); return { name: c ? c.name : '', date: setlistDate, time: setlistTime, local: setlistLocal, ids: selectedIds.slice() }; }
+  function srcFromEntry(e) { return { name: e.name || '', date: e.date || '', time: e.time || '', local: e.local || '', ids: (e.selection || []).slice(), archivedAt: e.archivedAt }; }
+  function srcFromShow(sh) { return { name: sh.setlistName || '', date: sh.date || '', time: sh.time || '', local: sh.venueName || '', ids: (sh.setlist || []).slice() }; }
+  function prep(src) {
+    const items = []; let total = 0, nodur = 0;
+    (src.ids || []).forEach(function(id) {
+      const s = songById(id); if (!s) return;
+      const med = !!s.isMedley;
+      items.push({ title: s.title, artist: med ? '' : pdfArtist(s), medley: med, sub: med ? ('Pot-pourri · ' + (s.comps ? s.comps.length : '') + ' músicas em sequência') : pdfArtist(s) });
+      if (s.dur) total += s.dur; else nodur++;
+    });
+    return { items: items, total: total, nodur: nodur, name: src.name || '', date: src.date || '', time: src.time || '', local: src.local || '' };
+  }
+  function infoCols(p) {
+    const a = [], b = [];
+    if (p.date) a.push(['Data', dateLong(p.date)]);
+    if (p.time) a.push(['Horário', p.time]);
+    if (p.local) a.push(['Local', p.local]);
+    b.push(['Músicas', String(p.items.length)]);
+    if (p.total) b.push(['Duração', 'aprox. ' + fmtTotal(p.total)]);
+    return [a, b];
+  }
+
+  // ---------------------------------------------------------------- PDF de apresentação (jsPDF)
+  function buildPresPdf(src, o) {
+    const p = prep(src);
+    const J = window.jspdf && window.jspdf.jsPDF; if (!J) throw new Error('nolib');
+    const phone = o.format !== 'a4';
+    const doc = new J({ unit: 'pt', format: phone ? [390, 844] : 'a4', orientation: 'portrait' });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), k = W / 390, dh = H / k;
+    const dark = o.theme !== 'light';
+    const C = dark
+      ? { bg: [8, 8, 10], tx: [244, 241, 234], mu: [142, 138, 130], am: [230, 174, 79], am2: [246, 213, 142], card: [21, 21, 24], cb: [42, 42, 46], mf: [46, 37, 19], mb: [122, 94, 44] }
+      : { bg: [245, 240, 230], tx: [22, 19, 14], mu: [122, 115, 99], am: [195, 146, 47], am2: [160, 122, 44], card: [245, 240, 230], cb: [217, 208, 189], mf: [236, 222, 190], mb: [195, 146, 47] };
+    const logo = getLogoBase64(); const logoUrl = logo ? 'data:image/png;base64,' + logo : '';
+    const U = function(v) { return v * k; };
+    const col = function(c, kind) { (kind === 'fill' ? doc.setFillColor : kind === 'draw' ? doc.setDrawColor : doc.setTextColor).apply(doc, c); };
+    function page(first) { if (!first) doc.addPage(); col(C.bg, 'fill'); doc.rect(0, 0, W, H, 'F'); }
+    function fit(txt, maxW, size, min) { doc.setFontSize(size * k); while (doc.getTextWidth(txt) > U(maxW) && size > (min || 8)) { size -= 0.5; doc.setFontSize(size * k); } return size; }
+    function cut(t, maxW) { const o = t; while (doc.getTextWidth(t) > U(maxW) && t.length > 4) t = t.slice(0, -2); return t === o ? t : t.trim() + '...'; }
+    function txt(t, x, y, size, font, style, c, opt) { doc.setFont(font, style); doc.setFontSize(size * k); col(c, 'text'); doc.text(String(t), U(x), U(y), opt || {}); }
+    function img(x, y, w, h) { if (logoUrl) { try { doc.addImage(logoUrl, 'PNG', U(x), U(y), U(w), U(h)); } catch (e) {} } }
+    const footer = String(o.footer || '').trim();
+    function footLine(onDark) { if (!footer) return; doc.setFont('helvetica', 'normal'); doc.setFontSize(9 * k); col(onDark ? [150, 145, 135] : C.mu, 'text'); doc.text(footer.split('\n')[0], W / 2, H - U(16), { align: 'center' }); }
+    function cols(arr, y0, h) {
+      const x0 = 28, w = 334;
+      col(dark ? C.card : [255, 255, 255], 'fill'); col(C.cb, 'draw'); doc.setLineWidth(0.8 * k);
+      doc.roundedRect(U(x0), U(y0), U(w), U(h), U(16), U(16), 'FD');
+      const cw = w / arr.length;
+      arr.forEach(function(c, i) {
+        const cx = x0 + cw * i + cw / 2;
+        txt(String(c[0]).toUpperCase(), cx, y0 + 22, 8, 'helvetica', 'normal', C.mu, { align: 'center' });
+        const sz = fit(c[1], cw - 14, 15, 8);
+        doc.setFont('times', 'bold'); col(C.tx, 'text'); doc.setFontSize(sz * k); doc.text(String(c[1]), U(cx), U(y0 + 44), { align: 'center' });
+      });
+    }
+    function rowItem(it, i, y, h) {
+      const lx = 18, w = 354;
+      if (dark) {
+        col(it.medley ? C.mf : C.card, 'fill'); col(it.medley ? C.mb : C.cb, 'draw'); doc.setLineWidth(0.8 * k);
+        doc.roundedRect(U(lx), U(y), U(w), U(h), U(13), U(13), 'FD');
+        col(C.am, 'draw'); doc.setLineWidth(1.3 * k); col(it.medley ? C.mf : [30, 26, 17], 'fill'); doc.circle(U(lx + 24), U(y + h / 2), U(14.5), 'FD');
+        txt(String(i + 1).padStart(2, '0'), lx + 24, y + h / 2 + 4, 11, 'times', 'bold', C.am2, { align: 'center' });
+        const tx = lx + 50, mw = w - 62;
+        const t = it.medley ? it.title : it.title;
+        const sz = fit(t, mw, 14.5, 9); doc.setFont('times', 'bold'); col(C.tx, 'text'); doc.setFontSize(sz * k); doc.text(t, U(tx), U(y + (it.sub && o.artists ? h / 2 - 2 : h / 2 + 4.5)));
+        if (it.sub && (o.artists || it.medley)) { const s2 = it.medley ? it.sub : it.sub; const z = fit(s2, mw, 10, 7); doc.setFont('helvetica', 'normal'); col(it.medley ? [217, 192, 138] : C.mu, 'text'); doc.setFontSize(z * k); doc.text(s2, U(tx), U(y + h / 2 + 12)); }
+      } else {
+        if (it.medley) { col(C.mf, 'fill'); doc.roundedRect(U(lx + 2), U(y), U(w - 4), U(h), U(5), U(5), 'F'); }
+        txt(String(i + 1).padStart(2, '0'), lx + 14, y + h / 2 + 4, 11, 'times', 'bold', C.am, {});
+        const tx = lx + 48, mw = w - 60;
+        const sz = fit(it.title, mw, 14, 9); doc.setFont('times', 'bold'); col(C.tx, 'text'); doc.setFontSize(sz * k); doc.text(it.title, U(tx), U(y + (it.sub && (o.artists || it.medley) ? h / 2 - 1 : h / 2 + 4.5)));
+        if (it.sub && (o.artists || it.medley)) { const z = fit(it.sub, mw, 9.5, 7); doc.setFont('helvetica', 'normal'); col(C.mu, 'text'); doc.setFontSize(z * k); doc.text(it.sub, U(tx), U(y + h / 2 + 11)); }
+        col(C.cb, 'draw'); doc.setLineWidth(0.6 * k); doc.line(U(lx + 2), U(y + h), U(lx + w - 2), U(y + h));
+      }
+    }
+    const rowH = dark ? 42 : 38, gap = dark ? 6 : 0;
+    let first = true;
+    // ---------- páginas ----------
+    const ic = infoCols(p);
+    if (dark) {
+      page(true); first = false;
+      const lw = Math.min(190, dh * 0.22); img(195 - lw / 2, 40, lw, lw);
+      let y = 40 + lw + 46;
+      txt('Setlist do show', 195, y, 28, 'times', 'bold', C.tx, { align: 'center' }); y += 8;
+      if (p.name) { const sz = fit(p.name, 320, 16, 9); doc.setFont('times', 'normal'); col(C.am2, 'text'); doc.setFontSize(sz * k); doc.text(p.name, U(195), U(y + 18), { align: 'center' }); y += 18; }
+      y += 22;
+      if (ic[0].length) { cols(ic[0], y, 62); y += 62; col(C.am, 'draw'); doc.setLineWidth(0.8 * k); doc.line(U(60), U(y + 16), U(330), U(y + 16)); y += 32; }
+      cols(ic[1], y, 62);
+      footLine(true);
+    } else {
+      page(true); first = false;
+    }
+    // lista
+    let idx = 0, pg = 0;
+    const bandH = 118, bandH2 = 54;
+    while (idx < p.items.length || (idx === 0 && !p.items.length)) {
+      let y;
+      if (dark) {
+        page(false);
+        img(20, 22, 40, 40);
+        txt('CiLADAs Band', 70, 40, 19, 'times', 'bold', C.tx, {});
+        doc.setCharSpace(1.6 * k); txt(('SETLIST' + (p.date ? '  ·  ' + dateLong(p.date).toUpperCase() : '')), 70, 56, 7.5, 'helvetica', 'bold', C.am, {}); doc.setCharSpace(0);
+        y = 82;
+        if (p.local || p.items.length) {
+          const left = p.local ? cut(p.local.toUpperCase(), 190) : '';
+          doc.setCharSpace(0.3 * k); txt(left, 26, y + 2, 7.5, 'helvetica', 'normal', C.mu, {});
+          doc.setCharSpace(0.3 * k); txt(p.items.length + ' MÚSICAS' + (p.total ? ' · APROX. ' + fmtTotal(p.total).toUpperCase() : ''), 364, y + 2, 7.5, 'helvetica', 'normal', C.mu, { align: 'right' }); doc.setCharSpace(0);
+        }
+        y += 14;
+      } else {
+        page(pg === 0);
+        col([0, 0, 0], 'fill'); doc.rect(0, 0, W, U(pg === 0 ? bandH : bandH2), 'F');
+        if (pg === 0) {
+          img(195 - 44, 12, 88, 88);
+          doc.setCharSpace(2.4 * k); txt('SETLIST DO SHOW', 195, bandH - 8, 8, 'helvetica', 'bold', [230, 174, 79], { align: 'center' }); doc.setCharSpace(0);
+          y = bandH + 22;
+          const cs = ic[0].concat([]);
+          if (cs.length) {
+            const cw = 334 / cs.length;
+            cs.forEach(function(c, i) {
+              const al = i === 0 ? 'left' : (i === cs.length - 1 ? 'right' : 'center'), cx = al === 'left' ? 28 : al === 'right' ? 362 : 28 + cw * i + cw / 2;
+              txt(c[0].toUpperCase(), cx, y, 7.5, 'helvetica', 'normal', C.mu, { align: al });
+              const sz = fit(c[1], cw - 6, 14, 8); doc.setFont('times', 'bold'); col(C.tx, 'text'); doc.setFontSize(sz * k); doc.text(c[1], U(cx), U(y + 16), { align: al });
+            });
+            y += 32;
+          }
+          if (p.name) { const sz = fit(p.name, 320, 14, 9); doc.setFont('times', 'italic'); col(C.am2, 'text'); doc.setFontSize(sz * k); doc.text(p.name, U(195), U(y + 6), { align: 'center' }); y += 20; }
+          doc.setCharSpace(3 * k); txt('REPERTÓRIO', 195, y + 8, 9, 'times', 'bold', C.am2, { align: 'center' }); doc.setCharSpace(0);
+          const sumtxt = p.items.length + ' músicas' + (p.total ? ' · aprox. ' + fmtTotal(p.total) : '');
+          txt(sumtxt, 195, y + 22, 8.5, 'helvetica', 'normal', C.mu, { align: 'center' });
+          y += 34;
+        } else {
+          img(20, 7, 40, 40);
+          txt('CiLADAs Band', 70, 32, 17, 'times', 'bold', [244, 241, 234], {});
+          y = bandH2 + 14;
+        }
+        col([0, 0, 0], 'fill'); doc.rect(0, H - U(30), W, U(30), 'F');
+        footLine(true);
+        if (!footer) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5 * k); doc.setTextColor(150, 145, 135); doc.text('CiLADAs Band', W / 2, H - U(12), { align: 'center' }); }
+      }
+      const bottom = dh - (dark ? 34 : 40);
+      let any = false;
+      while (idx < p.items.length && y + rowH <= bottom) { rowItem(p.items[idx], idx, y, rowH); y += rowH + gap; idx++; any = true; }
+      if (dark) footLine(true);
+      pg++;
+      if (!p.items.length) break;
+      if (!any) break;
+    }
+    const nm = fileSafe(p.name || (p.local ? 'Setlist ' + p.local : 'Setlist')) + (p.date ? ' ' + p.date : '');
+    return { blob: doc.output('blob'), filename: 'Apresentacao ' + nm + '.pdf', text: 'Setlist' + (p.date ? ' ' + formatDateBR(p.date) : '') + (p.local ? ' — ' + p.local : '') + ' · CiLADAs Band' };
+  }
+
+  // ---------------------------------------------------------------- folha de compartilhar arquivo (baixar / compartilhar / WhatsApp)
+  const sheet = mk('div', 'v5-ov'); sheet.id = 'v5-sheet';
+  sheet.innerHTML = '<div class="v5-card"><h3 id="v5s-t">PDF pronto</h3><p class="v5-hint" id="v5s-h"></p><div class="v5-act" style="flex-direction:column;"></div></div>';
+  document.body.appendChild(sheet);
+  sheet.addEventListener('click', function(e) { if (e.target === sheet) sheet.classList.remove('show'); });
+  function showFileSheet(res, title) {
+    const box = sheet.querySelector('.v5-act'); box.innerHTML = '';
+    $('v5s-t').textContent = title || 'PDF pronto'; $('v5s-h').textContent = res.filename;
+    const file = new File([res.blob], res.filename, { type: 'application/pdf' });
+    let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
+    function download() { const u = URL.createObjectURL(res.blob), a = document.createElement('a'); a.href = u; a.download = res.filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function() { URL.revokeObjectURL(u); }, 3000); }
+    if (can) box.appendChild(btn('📤 Compartilhar (WhatsApp, e-mail…)', 'primary', function() { navigator.share({ files: [file], title: 'Setlist', text: res.text }).catch(function() {}); }));
+    box.appendChild(btn('⬇ Baixar PDF', can ? 'ghost' : 'primary', download));
+    if (!can) box.appendChild(btn('WhatsApp (texto)', 'ghost', function() { download(); window.open('https://wa.me/?text=' + encodeURIComponent(res.text + ' (PDF em anexo — anexe o arquivo baixado)'), '_blank'); }));
+    box.appendChild(btn('Fechar', 'ghost', function() { sheet.classList.remove('show'); }));
+    sheet.classList.add('show');
+  }
+
+  // ---------------------------------------------------------------- tela de apresentação (HTML) + link
+  const pres = mk('div'); pres.id = 'pres';
+  pres.innerHTML = '<div class="pres-top"><h2>Apresentação do show</h2><button type="button" class="mg-mini" id="pres-close" aria-label="Fechar">✕</button></div>' +
+    '<div class="pres-opts"><span class="pres-seg" id="pres-theme"><button type="button" data-t="dark">Escura</button><button type="button" data-t="light">Clara</button></span>' +
+    '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pres-art" checked> artistas</label>' +
+    '<span class="pres-seg" id="pres-fmt"><button type="button" data-f="phone">Celular</button><button type="button" data-f="a4">A4</button></span>' +
+    '<input type="text" id="pres-foot" maxlength="120" placeholder="Rodapé (ex.: @ciladasband · contato)"></div>' +
+    '<div class="pres-scroll"><div id="pres-view"></div></div>' +
+    '<div class="pres-bar"><button type="button" class="mg-btn primary" id="pres-pdf">📄 PDF</button><button type="button" class="mg-btn ghost" id="pres-link">🔗 Link</button></div>';
+  document.body.appendChild(pres);
+  let presSrc = null, presReadOnly = false, presFromHash = false, presFooterOverride = null;
+  function eff() { return { theme: PO.theme, format: PO.format, artists: PO.artists, footer: presFooterOverride !== null ? presFooterOverride : PO.footer }; }
+  const PO = { theme: LS.get('band_pres_theme') || 'dark', format: LS.get('band_pres_fmt') || 'phone', artists: LS.get('band_pres_art') !== '0', footer: LS.get('band_pres_foot') || '' };
+  function presRender() {
+    const p = prep(presSrc), dark = PO.theme !== 'light', ic = infoCols(p);
+    const lg = getLogoBase64(), logo = lg ? '<img class="pv-logo" alt="CiLADAs Band" src="data:image/png;base64,' + lg + '">' : '';
+    const cardHtml = function(a) { return a.length ? '<div class="pv-card">' + a.map(function(c) { return '<div><small>' + esc(c[0]) + '</small><b>' + esc(c[1]) + '</b></div>'; }).join('') + '</div>' : ''; };
+    const rows = p.items.map(function(it, i) {
+      return '<div class="pv-row' + (it.medley ? ' med' : '') + '"><div class="pv-n">' + String(i + 1).padStart(2, '0') + '</div><div class="pv-t"><b>' + esc(it.title) + '</b>' + ((it.sub && (PO.artists || it.medley)) ? '<small>' + esc(it.sub) + '</small>' : '') + '</div></div>';
+    }).join('');
+    const foot = eff().footer ? '<div class="pv-foot">' + esc(eff().footer) + '</div>' : '';
+    let html;
+    if (dark) {
+      html = '<div class="pv pv-dark">' + logo + '<div class="pv-h1">Setlist do show</div>' + (p.name ? '<div class="pv-name">' + esc(p.name) + '</div>' : '') + cardHtml(ic[0]) + (ic[0].length ? '<div class="pv-rule"></div>' : '') + cardHtml(ic[1]) +
+        '<div class="pv-sec">Repertório</div>' + (rows || '<div class="pv-foot">Setlist vazio.</div>') + foot + '</div>';
+    } else {
+      html = '<div class="pv pv-light"><div class="pv-band">' + logo.replace('pv-logo', '') + '<p>SETLIST DO SHOW</p></div>' +
+        (ic[0].length ? '<div class="pv-meta">' + ic[0].map(function(c) { return '<div><small>' + esc(c[0]) + '</small><b>' + esc(c[1]) + '</b></div>'; }).join('') + '</div>' : '') +
+        (p.name ? '<div class="pv-name" style="text-align:center;font-family:var(--font-head);font-style:italic;">' + esc(p.name) + '</div>' : '') +
+        '<div class="pv-sec">Repertório · ' + p.items.length + ' músicas' + (p.total ? ' · aprox. ' + esc(fmtTotal(p.total)) : '') + '</div><div class="pv-list">' + rows + '</div>' + foot + '</div>';
+    }
+    $('pres-view').innerHTML = html;
+    Array.prototype.forEach.call(pres.querySelectorAll('#pres-theme button'), function(b) { b.classList.toggle('on', b.getAttribute('data-t') === PO.theme); });
+    Array.prototype.forEach.call(pres.querySelectorAll('#pres-fmt button'), function(b) { b.classList.toggle('on', b.getAttribute('data-f') === PO.format); });
+    $('pres-art').checked = PO.artists; if (document.activeElement !== $('pres-foot')) $('pres-foot').value = eff().footer;
+  }
+  pres.addEventListener('click', function(e) {
+    const t = e.target.closest && e.target.closest('#pres-theme button'); if (t) { PO.theme = t.getAttribute('data-t'); LS.set('band_pres_theme', PO.theme); presRender(); return; }
+    const f = e.target.closest && e.target.closest('#pres-fmt button'); if (f) { PO.format = f.getAttribute('data-f'); LS.set('band_pres_fmt', PO.format); presRender(); }
+  });
+  $('pres-art').addEventListener('change', function(e) { PO.artists = e.target.checked; LS.set('band_pres_art', PO.artists ? '1' : '0'); presRender(); });
+  $('pres-foot').addEventListener('input', function(e) { PO.footer = e.target.value; LS.set('band_pres_foot', PO.footer); presRender(); });
+  function presOpen(src, opts) {
+    opts = opts || {};
+    if (!src.ids || !src.ids.length) { toast('O setlist está vazio.'); return; }
+    presSrc = src; presReadOnly = !!opts.readOnly; presFromHash = !!opts.fromHash; presFooterOverride = opts.footer !== undefined ? String(opts.footer || '') : null;
+    $('pres-foot').style.display = presReadOnly ? 'none' : ''; $('pres-fmt').style.display = '';
+    $('pres-link').style.display = presReadOnly ? 'none' : '';
+    pres.querySelector('.pres-top h2').textContent = presReadOnly ? (src.name || 'Setlist do show') : 'Apresentação do show';
+    $('pres-close').style.display = presReadOnly ? 'none' : '';
+    pres.classList.add('show'); presRender();
+  }
+  function presClose() { pres.classList.remove('show'); if (/^#\/p\//.test(location.hash)) location.hash = '#/'; }
+  $('pres-close').addEventListener('click', presClose);
+  $('pres-pdf').addEventListener('click', function() {
+    if (!window.jspdf) { toast('Não consegui carregar o gerador de PDF. Verifique a internet.'); return; }
+    const b = $('pres-pdf'); b.disabled = true;
+    setTimeout(function() {
+      try { showFileSheet(buildPresPdf(presSrc, eff()), 'Apresentação em PDF'); } catch (e) { toast('Não consegui gerar o PDF.'); }
+      b.disabled = false;
+    }, 30);
+  });
+  // link
+  const lm = mk('div', 'v5-ov'); lm.id = 'v5-linkmodal';
+  lm.innerHTML = '<div class="v5-card"><h3>Link da apresentação</h3><p class="v5-hint">Quem abrir o link vê a tela de apresentação (sem cifras) e pode baixar o PDF. É uma “foto” do setlist de agora; se mudar depois, gere outro link.</p><input type="text" id="v5-linkurl" readonly><div class="v5-act"><button type="button" class="mg-btn primary" id="v5-lcopy">Copiar link</button><button type="button" class="mg-btn ghost" id="v5-lwa">WhatsApp</button><button type="button" class="mg-btn ghost" id="v5-lnat" style="display:none;">Compartilhar…</button></div><div class="v5-act"><button type="button" class="mg-btn ghost" id="v5-lclose">Fechar</button></div></div>';
+  document.body.appendChild(lm);
+  let linkText = '';
+  $('v5-lclose').addEventListener('click', function() { lm.classList.remove('show'); });
+  if (navigator.share) $('v5-lnat').style.display = '';
+  $('v5-lnat').addEventListener('click', function() { navigator.share({ title: 'Setlist', text: linkText, url: $('v5-linkurl').value }).catch(function() {}); });
+  $('v5-lwa').addEventListener('click', function() { window.open('https://wa.me/?text=' + encodeURIComponent(linkText), '_blank'); });
+  $('v5-lcopy').addEventListener('click', function() {
+    const el = $('v5-linkurl');
+    (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).then(function() { toast('Link copiado'); }).catch(function() { el.select(); try { document.execCommand('copy'); toast('Link copiado'); } catch (e) { toast('Copie o link manualmente.'); } });
+  });
+  $('pres-link').addEventListener('click', function() {
+    const s = presSrc; toast('Gerando link…');
+    openPost({ action: 'share', selection: s.ids, name: s.name || '', date: s.date || '', time: s.time || '', local: s.local || '', notes: '', footer: eff().footer }).then(function(r) {
+      if (r.error) throw new Error(r.error);
+      const url = location.href.split('#')[0] + '#/p/' + r.code;
+      $('v5-linkurl').value = url;
+      linkText = 'Setlist' + (s.date ? ' ' + formatDateBR(s.date) : '') + (s.local ? ' — ' + s.local : '') + ' · CiLADAs Band: ' + url;
+      lm.classList.add('show');
+    }).catch(function() { toast('Não consegui gerar o link (sem conexão).'); });
+  });
+  // abrir link recebido (#/p/CODE)
+  let presCode = '';
+  function routePres() {
+    const m = location.hash.match(/^#\/p\/([a-z0-9]+)/);
+    if (!m) { if (pres.classList.contains('show') && presReadOnly) pres.classList.remove('show'); return; }
+    if (presCode === m[1] && pres.classList.contains('show')) return;
+    presCode = m[1];
+    let tries = 0;
+    (function go() {
+      if (!SONGS || !SONGS.length) { if (++tries < 80) { setTimeout(go, 250); } return; }
+      fetch(API_URL + '?action=shared&code=' + encodeURIComponent(m[1])).then(function(r) { return r.json(); }).then(function(d) {
+        if (d.error) { toast(d.error); return; }
+        presOpen({ name: d.name || '', date: d.date || '', time: d.time || '', local: d.local || '', ids: d.selection || [] }, { readOnly: true, fromHash: true, footer: d.footer || '' });
+        $('pres-link').style.display = 'none';
+      }).catch(function() { toast('Sem conexão. Tente de novo.'); });
+    })();
+  }
+  window.addEventListener('hashchange', routePres); setTimeout(routePres, 0);
+  window.bandPres = { open: presOpen, fromState: srcFromState, fromEntry: srcFromEntry, fromShow: srcFromShow, pdf: buildPresPdf, sheet: showFileSheet, opts: PO };
+
+  // ---------------------------------------------------------------- setlist atual ↔ setlist salvo
+  function curSaved() { try { const o = JSON.parse(LS.get('band_cur_saved') || 'null'); if (o && o.archivedAt && setlistHistory.some(function(h) { return h.archivedAt === o.archivedAt; })) return o; } catch (e) {} return null; }
+  function setCurrent(e) { if (e && e.archivedAt) LS.set('band_cur_saved', JSON.stringify({ archivedAt: e.archivedAt, name: e.name || '' })); else LS.del('band_cur_saved'); }
+
+  // ---------------------------------------------------------------- Salvar setlist (nome, data, local, vínculo com a agenda)
+  const sv = mk('div', 'v5-ov'); sv.id = 'v5-save';
+  sv.innerHTML = '<div class="v5-card"><h3 id="sv-h">Salvar setlist</h3><p class="v5-hint">Dê um nome, informe o show e o local. O setlist fica guardado em “Setlists salvos” e pode ser ligado à agenda.</p>' +
+    '<label>Nome do setlist<input type="text" id="sv-name" maxlength="80" placeholder="Ex.: Bar do Zé — Janeiro"></label>' +
+    '<div class="v5-two"><label>Data do show<input type="date" id="sv-date"></label><label>Horário<input type="time" id="sv-time"></label></div>' +
+    '<label>Local do show <span style="color:#6f6b62">(escreva ou escolha um cadastrado)</span><input type="text" id="sv-local" list="sv-venues" maxlength="120" autocomplete="off" placeholder="Nome do local"></label><datalist id="sv-venues"></datalist>' +
+    '<label class="v5-chk" id="sv-regw" hidden><input type="checkbox" id="sv-reg" checked> Cadastrar este local novo</label>' +
+    '<label class="v5-chk" style="margin-top:4px !important;"><span style="color:#8E8A82;font-size:12px;">Locais:</span> <a href="#" id="sv-manage" style="color:#F6D58E;font-size:13px;">gerenciar locais cadastrados</a></label>' +
+    '<label>Observações do setlist<textarea id="sv-notes" rows="2" maxlength="800" placeholder="Ex.: sem pausa entre a 3 e a 4"></textarea></label>' +
+    '<label>Ligar à agenda <span style="color:#6f6b62">(opcional)</span></label><div class="v5-shows" id="sv-shows"></div>' +
+    '<label class="v5-chk" id="sv-createw" hidden><input type="checkbox" id="sv-create"> Criar este show na agenda</label>' +
+    '<div class="v5-sum" id="sv-sum"></div><div class="v5-err" id="sv-err"></div>' +
+    '<div class="v5-act" id="sv-act"></div></div>';
+  document.body.appendChild(sv);
+  let svTouched = {}, svEdit = null;
+  function svVenues() { return (agendaCache && agendaCache.venues) || []; }
+  function svCandidates() {
+    const t = today();
+    return ((agendaCache && agendaCache.shows) || []).filter(function(s) { return s.status === 'agendado' && s.date >= t || (svEdit && s.setlistRef === svEdit.archivedAt); }).sort(function(a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+  }
+  function svDraw() {
+    const box = $('sv-shows'), local = $('sv-local').value.trim(), date = $('sv-date').value;
+    const list = svCandidates();
+    if (!list.length) { box.innerHTML = '<div style="padding:8px 0;color:#6f6b62;font-size:13px;">Nenhum show agendado na agenda.</div>'; }
+    else {
+      box.innerHTML = '';
+      list.forEach(function(s) {
+        let on = svTouched[s.id];
+        if (on === undefined) on = (svEdit && svEdit.showIds && svEdit.showIds.indexOf(s.id) !== -1) || (!!local && nrm(s.venueName) === nrm(local) && (!date || date === s.date));
+        const l = mk('label', 'v5-chk'); l.innerHTML = '<input type="checkbox" data-id="' + s.id + '"' + (on ? ' checked' : '') + '> ' + esc(formatDateBR(s.date) + (s.time ? ' ' + s.time : '') + ' — ' + (s.venueName || 'sem local'));
+        l.querySelector('input').addEventListener('change', function(e) { svTouched[s.id] = e.target.checked; });
+        box.appendChild(l);
+      });
+    }
+    const known = svVenues().some(function(v) { return nrm(v.name) === nrm(local); });
+    $('sv-regw').hidden = !(local && !known);
+    const dup = list.some(function(s) { return s.date === date && nrm(s.venueName) === nrm(local); });
+    $('sv-createw').hidden = !(date && local && !dup);
+    if (!(date && local && !dup)) $('sv-create').checked = false;
+  }
+  ['sv-local', 'sv-date'].forEach(function(id) { $(id).addEventListener('input', svDraw); });
+  $('sv-manage').addEventListener('click', function(e) { e.preventDefault(); sv.classList.remove('show'); $('open-agenda-btn').click(); setTimeout(function() { const t = document.querySelectorAll('#ag-body .mg-tab'); if (t[2]) t[2].click(); }, 450); });
+  sv.addEventListener('click', function(e) { if (e.target === sv) sv.classList.remove('show'); });
+  function svSummary() {
+    let tot = 0, nd = 0; selectedIds.forEach(function(id) { const s = songById(id); if (s && s.dur) tot += s.dur; else nd++; });
+    $('sv-sum').textContent = '🎵 ' + selectedIds.length + (selectedIds.length === 1 ? ' música' : ' músicas') + (tot ? ' · ⏱ ' + fmtTotal(tot) + (nd ? ' (+' + nd + ' sem duração)' : '') : '');
+  }
+  function openSave() {
+    if (!selectedIds.length) { toast('Selecione ao menos 1 música para salvar.'); return; }
+    svTouched = {}; svEdit = curSaved() ? setlistHistory.filter(function(h) { return h.archivedAt === curSaved().archivedAt; })[0] : null;
+    $('sv-h').textContent = svEdit ? 'Salvar / atualizar setlist' : 'Salvar setlist';
+    $('sv-name').value = svEdit ? (svEdit.name || '') : '';
+    $('sv-date').value = setlistDate || (svEdit && svEdit.date) || ''; $('sv-time').value = setlistTime || (svEdit && svEdit.time) || '';
+    $('sv-local').value = setlistLocal || (svEdit && svEdit.local) || ''; $('sv-notes').value = setlistNotes || '';
+    $('sv-err').textContent = ''; svSummary();
+    $('sv-venues').innerHTML = svVenues().map(function(v) { return '<option value="' + esc(v.name) + '">'; }).join('');
+    svDraw(); ensureAgenda().then(function() { $('sv-venues').innerHTML = svVenues().map(function(v) { return '<option value="' + esc(v.name) + '">'; }).join(''); svDraw(); }).catch(function() {});
+    const act = $('sv-act'); act.innerHTML = '';
+    if (svEdit) act.appendChild(btn('Atualizar “' + (svEdit.name || 'setlist') + '”', 'primary', function() { doSave(svEdit.archivedAt); }));
+    act.appendChild(btn(svEdit ? 'Salvar como novo' : 'Salvar setlist', svEdit ? 'ghost' : 'primary', function() { doSave(''); }));
+    act.appendChild(btn('Cancelar', 'ghost', function() { sv.classList.remove('show'); }));
+    sv.classList.add('show');
+  }
+  function doSave(archivedAt) {
+    const err = $('sv-err'); err.textContent = '';
+    const name = $('sv-name').value.trim(); if (!name) { err.textContent = 'Dê um nome ao setlist.'; $('sv-name').focus(); return; }
+    const date = $('sv-date').value, time = $('sv-time').value, local = $('sv-local').value.trim(), notes = $('sv-notes').value.trim();
+    const showIds = Array.prototype.map.call($('sv-shows').querySelectorAll('input:checked'), function(i) { return parseInt(i.getAttribute('data-id'), 10); });
+    const acts = $('sv-act'); Array.prototype.forEach.call(acts.querySelectorAll('button'), function(b) { b.disabled = true; });
+    let venue = svVenues().filter(function(v) { return nrm(v.name) === nrm(local); })[0];
+    const pre = (!venue && local && $('sv-reg').checked && !$('sv-regw').hidden) ? openPost({ action: 'upsertVenue', name: local }) : Promise.resolve(null);
+    pre.then(function(vr) {
+      if (vr && vr.ok) venue = { id: vr.id, name: local };
+      if ($('sv-create').checked && !$('sv-createw').hidden) {
+        return openPost({ action: 'upsertShow', date: date, time: time, venueId: venue ? venue.id : 0, venueName: local, status: 'agendado', notes: '', setlist: selectedIds }).then(function(r) { if (r.error) throw new Error(r.error); showIds.push(r.id); });
+      }
+    }).then(function() {
+      return openPost({ action: 'saveNamed', archivedAt: archivedAt || undefined, name: name, selection: selectedIds, date: date, time: time, local: local, notes: notes, showIds: showIds });
+    }).then(function(r) {
+      if (r.error) throw new Error(r.error);
+      if (r.history) setlistHistory = r.history;
+      setlistDate = date; setlistTime = time; setlistLocal = local; setlistNotes = notes; syncSetlistToServer();
+      const entry = setlistHistory.filter(function(h) { return h.archivedAt === r.archivedAt; })[0] || { archivedAt: r.archivedAt, name: name };
+      setCurrent(entry);
+      return (r.agenda ? Promise.resolve(r.agenda) : ensureAgenda(true)).then(function(ag) { if (ag) agendaCache = ag; }).then(function() { return entry; });
+    }).then(function(entry) {
+      sv.classList.remove('show'); renderSetlistList && renderSetlistList(); savedSheet(entry);
+    }).catch(function(e) {
+      Array.prototype.forEach.call(acts.querySelectorAll('button'), function(b) { b.disabled = false; });
+      err.textContent = (e && e.message) || 'Não consegui salvar (sem conexão). Tente de novo.';
+    });
+  }
+  function savedSheet(entry) {
+    const box = sheet.querySelector('.v5-act'); box.innerHTML = '';
+    $('v5s-t').textContent = 'Setlist salvo ✓'; $('v5s-h').textContent = (entry.name || '') + ((entry.showIds && entry.showIds.length) ? ' · ligado a ' + entry.showIds.length + (entry.showIds.length === 1 ? ' show da agenda' : ' shows da agenda') : '');
+    box.appendChild(btn('🎤 Gerar apresentação (PDF / link)', 'primary', function() { sheet.classList.remove('show'); presOpen(srcFromEntry(entry)); }));
+    box.appendChild(btn('Fechar', 'ghost', function() { sheet.classList.remove('show'); }));
+    sheet.classList.add('show');
+  }
+  window.bandSave = { open: openSave, setCurrent: setCurrent, current: curSaved };
+
+  // ---------------------------------------------------------------- MODO PALCO (tela cheia, páginas para o lado, pedal)
+  const st = mk('div'); st.id = 'stage';
+  st.innerHTML = '<div class="st-head" id="st-head"><div class="st-l"><div class="st-title" id="st-title"></div><div class="st-sub" id="st-sub"></div></div><div class="st-r"><div><i>♫</i><span id="st-n">1 / 1</span></div><div><i>▤</i><span id="st-p">1 / 1</span></div></div></div>' +
+    '<div class="st-ctl" id="st-ctl"><button type="button" id="st-fm">A−</button><button type="button" id="st-fp">A+</button><span>Tom</span><button type="button" id="st-tm">−</button><button type="button" id="st-tp">+</button><button type="button" id="st-ps">‹ Música</button><button type="button" id="st-ns">Música ›</button><button type="button" class="x" id="st-x">✕ Sair</button></div>' +
+    '<div class="st-view" id="st-view"><div class="st-track" id="st-track"></div></div>';
+  document.body.appendChild(st);
+  const measure = mk('div'); measure.id = 'st-measure'; document.body.appendChild(measure);
+  let sIds = [], sIdx = 0, sPage = 0, sPages = [], sTr = {}, sFs = parseInt(LS.get('band_stage_fs') || '20', 10), sOpen = false, sHadWake = false, sCtlTimer = null, sLast = 0, sPushed = false;
+  function stSong() { return songById(sIds[sIdx]); }
+  function stSemis(s) { return sTr[s.id] !== undefined ? sTr[s.id] : (s.tom || 0); }
+  function stLines(s) {
+    const text = transposeCifraText(s.cifra || '', stSemis(s));
+    const lines = text.split('\n');
+    const chord = lines.map(function(l) { return isChordLine(l); });
+    return { lines: lines, chord: chord };
+  }
+  function stBuild() {
+    const s = stSong(); if (!s) return;
+    const view = $('st-view'), W = view.clientWidth, H = view.clientHeight;
+    const L = stLines(s);
+    const fam = getComputedStyle(measure).fontFamily;
+    measure.style.width = W + 'px';
+    const avail = W - 24 - 2;
+    const sizes = new Array(L.lines.length).fill(sFs), done = new Array(L.lines.length).fill(false);
+    for (let i = 0; i < L.lines.length; i++) {
+      if (done[i]) continue;
+      const g = [i];
+      if (L.chord[i] && i + 1 < L.lines.length && !L.chord[i + 1] && L.lines[i + 1].trim() !== '') { g.push(i + 1); done[i + 1] = true; }
+      let mw = 0; g.forEach(function(gi) { const w = measureLineWidthPx(L.lines[gi], sFs, fam); if (w > mw) mw = w; });
+      let size = sFs; if (mw > avail) size = Math.max(8, Math.floor(sFs * (avail / mw)));
+      g.forEach(function(gi) { sizes[gi] = size; });
+    }
+    function lineHtml(i) {
+      const line = L.lines[i];
+      const cls = L.chord[i] ? 'cifra-line chordline' : (/^\s*\[[^\]]{1,40}\]\s*$/.test(line) ? 'cifra-line section' : 'cifra-line');
+      return '<div class="' + cls + '" style="font-size:' + sizes[i] + 'px">' + (line.length ? escapeHtml(line) : '&nbsp;') + '</div>';
+    }
+    let all = ''; for (let i = 0; i < L.lines.length; i++) all += lineHtml(i);
+    measure.innerHTML = all;
+    const kids = measure.children, n = kids.length;
+    const tops = [], bots = [];
+    for (let i = 0; i < n; i++) { tops.push(kids[i].offsetTop); bots.push(kids[i].offsetTop + kids[i].offsetHeight); }
+    const units = [];
+    for (let i = 0; i < n; i++) {
+      if (L.chord[i] && i + 1 < n && !L.chord[i + 1] && L.lines[i + 1].trim() !== '') { units.push({ a: i, b: i + 1 }); i++; } else units.push({ a: i, b: i });
+    }
+    const blank = function(u) { return L.lines.slice(u.a, u.b + 1).join('').trim() === ''; };
+    const availH = H - 12 - 4;
+    const pages = []; let start = 0;
+    while (start < units.length) {
+      while (start < units.length && blank(units[start])) start++;
+      if (start >= units.length) break;
+      const top0 = tops[units[start].a]; let end = start;
+      while (end + 1 < units.length && bots[units[end + 1].b] - top0 <= availH) end++;
+      if (end + 1 < units.length) { let j = end; while (j > start && !blank(units[j])) j--; if (j > start + Math.floor((end - start) * 0.5)) end = j; }
+      let ee = end; while (ee > start && blank(units[ee])) ee--;
+      pages.push([start, ee]); start = end + 1;
+    }
+    if (!pages.length) pages.push(null);
+    sPages = pages;
+    const track = $('st-track'); track.innerHTML = '';
+    pages.forEach(function(pg) {
+      const d = mk('div', 'st-page');
+      if (pg) { let h = ''; for (let u = pg[0]; u <= pg[1]; u++) for (let i = units[u].a; i <= units[u].b; i++) h += lineHtml(i); d.innerHTML = h; }
+      else d.innerHTML = '<div style="color:#8E8A82;padding:20px;font-family:var(--font-ui);">Cifra vazia.</div>';
+      track.appendChild(d);
+    });
+    measure.innerHTML = '';
+  }
+  function stHeader() {
+    const s = stSong(); if (!s) return;
+    $('st-title').textContent = s.title;
+    const semis = stSemis(s), key = s.isMedley ? '' : origKeyOf(s);
+    const tom = key ? 'Tom: ' + transposeChordToken(key, semis) : (semis && !s.isMedley ? 'Tom: ' + (semis > 0 ? '+' : '') + semis : '');
+    $('st-sub').textContent = (pdfArtist(s) || '') + (tom ? (pdfArtist(s) ? '   ' : '') + tom : '');
+    $('st-n').textContent = (sIdx + 1) + ' / ' + sIds.length;
+    $('st-p').textContent = (sPage + 1) + ' / ' + sPages.length;
+  }
+  function stShow(animDir) {
+    const track = $('st-track');
+    if (animDir) {
+      track.style.transition = 'none'; track.style.opacity = '0'; track.style.transform = 'translateX(' + (animDir > 0 ? '12%' : '-12%') + ')';
+      void track.offsetWidth;
+      requestAnimationFrame(function() { track.style.transition = ''; track.style.opacity = '1'; track.style.transform = 'translateX(' + (-sPage * 100) + '%)'; });
+    } else { track.style.transform = 'translateX(' + (-sPage * 100) + '%)'; }
+    stHeader();
+  }
+  function stGoSong(idx, page, dir) {
+    sIdx = idx; sPage = 0; stBuild(); sPage = page === 'last' ? sPages.length - 1 : 0; stShow(dir);
+  }
+  function stStep(dir) {
+    const now = Date.now(); if (now - sLast < 160) return; sLast = now;
+    if (dir > 0) {
+      if (sPage < sPages.length - 1) { sPage++; stShow(); }
+      else if (sIdx < sIds.length - 1) stGoSong(sIdx + 1, 'first', 1);
+      else toast('Fim do setlist');
+    } else {
+      if (sPage > 0) { sPage--; stShow(); }
+      else if (sIdx > 0) stGoSong(sIdx - 1, 'last', -1);
+    }
+  }
+  function stCtl(show) { const c = $('st-ctl'); c.classList.toggle('show', show === undefined ? !c.classList.contains('show') : show); clearTimeout(sCtlTimer); if (c.classList.contains('show')) sCtlTimer = setTimeout(function() { c.classList.remove('show'); stRelayout(); }, 7000); stRelayout(); }
+  function stRelayout() { if (!sOpen) return; const keep = sPage / Math.max(1, sPages.length); stBuild(); sPage = Math.min(sPages.length - 1, Math.round(keep * sPages.length)); stShow(); }
+  function stRedo() { const keep = 0; stBuild(); sPage = keep; stShow(); }
+  function stOpen(ids, idx) {
+    ids = (ids || []).filter(function(id) { return songById(id); });
+    if (!ids.length) { toast('Não há músicas para abrir.'); return; }
+    const need = []; ids.forEach(function(id) { const s = songById(id); need.push(id); if (s.isMedley && s.comps) s.comps.forEach(function(c) { need.push(c.s.id); }); });
+    toast('Preparando modo palco…');
+    ensureCifrasLoaded(need).then(function() {
+      sIds = ids; sTr = {}; sOpen = true;
+      st.classList.add('show'); $('st-ctl').classList.remove('show');
+      sHadWake = !!wakeLock; try { requestWakeLock(); } catch (e) {}
+      try { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(function() {}); } catch (e) {}
+      try { history.pushState({ stage: 1 }, '', location.href); sPushed = true; } catch (e) { sPushed = false; }
+      requestAnimationFrame(function() { requestAnimationFrame(function() { sIdx = Math.max(0, Math.min(ids.length - 1, idx || 0)); sPage = 0; stBuild(); stShow(); }); });
+    }).catch(function() { toast('Não consegui carregar as cifras. Verifique a conexão.'); });
+  }
+  function stClose(fromPop) {
+    if (!sOpen) return;
+    sOpen = false; st.classList.remove('show'); clearTimeout(sCtlTimer);
+    if (!sHadWake) { try { releaseWakeLock(); } catch (e) {} }
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function() {}); } catch (e) {}
+    if (sPushed && !fromPop) { sPushed = false; try { history.back(); } catch (e) {} } else sPushed = false;
+  }
+  window.addEventListener('popstate', function() { if (sOpen) { sPushed = false; stClose(true); } });
+  window.addEventListener('resize', function() { if (sOpen) stRelayout(); });
+  window.addEventListener('keydown', function(e) {
+    if (!sOpen) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Spacebar') { e.preventDefault(); e.stopImmediatePropagation(); stStep(1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); e.stopImmediatePropagation(); stStep(-1); }
+    else if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); stClose(); }
+  }, true);
+  $('st-head').addEventListener('click', function() { stCtl(); });
+  $('st-x').addEventListener('click', function() { stClose(); });
+  $('st-fm').addEventListener('click', function() { sFs = Math.max(12, sFs - 2); LS.set('band_stage_fs', sFs); stRedo(); stCtl(true); });
+  $('st-fp').addEventListener('click', function() { sFs = Math.min(36, sFs + 2); LS.set('band_stage_fs', sFs); stRedo(); stCtl(true); });
+  $('st-tm').addEventListener('click', function() { const s = stSong(); sTr[s.id] = Math.max(-11, stSemis(s) - 1); stRedo(); stCtl(true); });
+  $('st-tp').addEventListener('click', function() { const s = stSong(); sTr[s.id] = Math.min(11, stSemis(s) + 1); stRedo(); stCtl(true); });
+  $('st-ps').addEventListener('click', function() { if (sIdx > 0) stGoSong(sIdx - 1, 'first', -1); });
+  $('st-ns').addEventListener('click', function() { if (sIdx < sIds.length - 1) stGoSong(sIdx + 1, 'first', 1); });
+  (function() {
+    const view = $('st-view'); let sx = 0, sy = 0, tt = 0, tr = false;
+    view.addEventListener('touchstart', function(e) { if (e.touches.length !== 1) { tr = false; return; } tr = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; tt = Date.now(); }, { passive: true });
+    view.addEventListener('touchend', function(e) {
+      if (!tr) return; tr = false; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - tt < 800 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { stStep(dx < 0 ? 1 : -1); e.preventDefault(); view.__swiped = Date.now(); }
+    }, { passive: false });
+    view.addEventListener('click', function(e) {
+      if (view.__swiped && Date.now() - view.__swiped < 400) return;
+      const r = view.getBoundingClientRect(); stStep((e.clientX - r.left) > r.width * 0.38 ? 1 : -1);
+    });
+  })();
+  window.bandStage = { open: stOpen, close: stClose, state: function() { return { idx: sIdx, page: sPage, pages: sPages.length, n: sIds.length, open: sOpen }; } };
+  // Atalho: tela cheia a partir da tela da música (usa o setlist/link aberto, ou só a música)
+  $('si-stage').addEventListener('click', function() {
+    if (!currentSong) return;
+    const list = previewList();
+    if (list && list.indexOf(currentSong.id) !== -1) stOpen(list.slice(), list.indexOf(currentSong.id)); else stOpen([currentSong.id], 0);
+  });
+
+  // ---------------------------------------------------------------- botões da tela do setlist
+  $('setlist-save-btn').addEventListener('click', openSave);
+  $('setlist-pres-btn').addEventListener('click', function() { presOpen(srcFromState()); });
+  $('setlist-stage-btn').addEventListener('click', function() { stOpen(selectedIds.slice(), 0); });
+
+  // ---------------------------------------------------------------- DRIVE: senha + chamadas
+  function drivePw() { return LS.get('band_drive_pw') || ''; }
+  function drivePost(obj) {
+    obj.password = drivePw();
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify(obj) }).then(function(r) { return r.json(); }).then(function(r) {
+      if (r && r.auth === false) { LS.del('band_drive_pw'); const e = new Error('Senha incorreta.'); e.auth = true; throw e; }
+      return r;
+    });
+  }
+  function toB64(blob) { return new Promise(function(res, rej) { const fr = new FileReader(); fr.onload = function() { const s = String(fr.result); res(s.slice(s.indexOf(',') + 1)); }; fr.onerror = rej; fr.readAsDataURL(blob); }); }
+  function shrinkImage(file, maxDim, q) {
+    return new Promise(function(res, rej) {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = function() {
+        let w = im.naturalWidth, h = im.naturalHeight; const sc = Math.min(1, maxDim / Math.max(w, h)); w = Math.round(w * sc); h = Math.round(h * sc);
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
+        c.toBlob(function(b) { URL.revokeObjectURL(url); b ? res(b) : rej(new Error('img')); }, 'image/jpeg', q);
+      };
+      im.onerror = function() { URL.revokeObjectURL(url); rej(new Error('img')); };
+      im.src = url;
+    });
+  }
+  function fmtSize(b) { b = Number(b) || 0; return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+
+  // ---------------------------------------------------------------- REGISTRO DO SHOW (fotos → Google Drive)
+  const rec = mk('div'); rec.id = 'rec'; rec.setAttribute('role', 'dialog');
+  rec.innerHTML = '<div class="mg-top"><h2>Registro do show</h2><div style="display:flex;gap:8px;align-items:center;"><button id="rec-close" aria-label="Fechar">✕</button></div></div><div id="rec-body"></div>';
+  document.body.appendChild(rec);
+  const lb = mk('div', 'v5-lb'); lb.innerHTML = '<img alt=""><div class="v5-act" style="max-width:380px;width:100%;"></div>'; document.body.appendChild(lb);
+  lb.addEventListener('click', function(e) { if (e.target === lb) lb.classList.remove('show'); });
+  $('rec-close').addEventListener('click', function() { rec.classList.remove('show'); });
+  const localThumbs = {}; // id do arquivo no Drive -> URL local da foto recém-enviada
+  const serverThumbs = {};
+  function openRecord(sh0) {
+    let sh = sh0;
+    const body = $('rec-body'); body.innerHTML = ''; rec.classList.add('show');
+    let files = [], folderUrl = sh.folderUrl || '', thumbsOn = false;
+    const dateLabel = formatDateBR(sh.date) + (sh.time ? ' às ' + sh.time : '');
+    const head = mk('div', 'mg-card', '<div style="font-family:var(--font-head);font-size:22px;">' + esc(sh.venueName || 'Show') + '</div><div style="color:#B9B3A6;margin-top:4px;">' + esc(dateLabel) + ' <span class="ag-chip done" style="margin-left:6px;">Realizado</span></div>' +
+      '<label>Anotações do show<textarea class="r-notes" rows="3" maxlength="500" placeholder="Como foi, público, cachê, contato…"></textarea></label><div class="mg-status"></div><div class="mg-actions"></div>');
+    head.querySelector('.r-notes').value = sh.notes || '';
+    const hst = head.querySelector('.mg-status');
+    head.querySelector('.mg-actions').appendChild(btn('Salvar anotações', 'ghost small', function() {
+      openPost({ action: 'upsertShow', id: sh.id, date: sh.date, time: sh.time, venueId: sh.venueId, venueName: sh.venueName, status: 'realizado', notes: head.querySelector('.r-notes').value.trim(), setlist: sh.setlist }).then(function(r) {
+        if (r.error) throw new Error(r.error); sh.notes = head.querySelector('.r-notes').value.trim(); toast('Anotações salvas'); ensureAgenda(true).catch(function() {});
+      }).catch(function() { hst.className = 'mg-status err'; hst.textContent = 'Não consegui salvar. Tente de novo.'; });
+    }));
+    head.querySelector('.mg-actions').appendChild(btn('↩ Voltar para a agenda', 'ghost small', function() {
+      if (!confirm('Voltar este show para “Agendado”?')) return;
+      openPost({ action: 'upsertShow', id: sh.id, date: sh.date, time: sh.time, venueId: sh.venueId, venueName: sh.venueName, status: 'agendado', notes: sh.notes, setlist: sh.setlist }).then(function() { return ensureAgenda(true); }).then(function() { rec.classList.remove('show'); toast('Show voltou para a agenda'); }).catch(function() { toast('Sem conexão.'); });
+    }));
+    body.appendChild(head);
+
+    // setlist
+    const sc = mk('div', 'mg-card');
+    function drawSet() {
+      sc.innerHTML = '<div style="font-weight:700;margin-bottom:4px;">🎵 Setlist do show</div>';
+      if (!sh.setlist.length) { sc.innerHTML += '<div class="mg-empty" style="padding:6px 0;">Este show não tem setlist ligado. Ligue em “Salvar setlist” ou edite o show na agenda.</div>'; return; }
+      const info = mk('div', '', esc((sh.setlistName ? '“' + sh.setlistName + '” · ' : '') + sh.setlist.length + ' músicas')); info.style.cssText = 'color:#B9B3A6;font-size:13.5px;'; sc.appendChild(info);
+      const a = mk('div', 'mg-actions'); a.style.marginTop = '10px';
+      a.appendChild(btn('🎤 Apresentação', 'ghost small', function() { presOpen(srcFromShow(sh)); }));
+      a.appendChild(btn('⛶ Modo palco', 'ghost small', function() { rec.classList.remove('show'); stOpen(sh.setlist.slice(), 0); }));
+      a.appendChild(btn('☁️ Salvar setlist no Drive', 'ghost small', function() { saveSetlistToDrive(false); }));
+      sc.appendChild(a);
+    }
+    drawSet(); body.appendChild(sc);
+
+    // fotos / Drive
+    const dc = mk('div', 'mg-card'); body.appendChild(dc);
+    function saveSetlistToDrive(silent) {
+      if (!sh.setlist.length) return Promise.resolve();
+      if (!window.jspdf) { if (!silent) toast('Gerador de PDF indisponível.'); return Promise.resolve(); }
+      return Promise.resolve().then(function() { const r = buildPresPdf(srcFromShow(sh), { theme: PO.theme, format: PO.format, artists: PO.artists, footer: PO.footer }); return toB64(r.blob); }).then(function(b64) {
+        return drivePost({ action: 'uploadShowFile', showId: sh.id, name: 'Setlist.pdf', mime: 'application/pdf', data: b64, replace: true });
+      }).then(function(r) { if (r.error) throw new Error(r.error); if (!silent) toast('Setlist salvo na pasta do show no Drive'); return loadFiles(true); }).catch(function(e) { if (!silent) toast((e && e.message) || 'Não consegui salvar no Drive.'); });
+    }
+    function drawGate(msg) {
+      dc.innerHTML = '<div style="font-weight:700;">📷 Fotos e registros</div><p class="v5-hint" style="margin-top:6px;">As fotos vão sozinhas para o Google Drive, na pasta <b>Shows › ' + esc(sh.date + ' - ' + (sh.venueName || 'show')) + '</b>. Digite a senha da banda para liberar (fica guardada só neste aparelho).</p>' +
+        '<label style="display:block;font-size:12px;color:#8E8A82;margin-top:8px;">Senha da banda<input type="password" class="g-pw" autocomplete="current-password"></label><div class="mg-status err">' + esc(msg || '') + '</div><div class="mg-actions"></div>';
+      const go = function() { const v = dc.querySelector('.g-pw').value; if (!v) return; LS.set('band_drive_pw', v); loadFiles(); };
+      dc.querySelector('.mg-actions').appendChild(btn('Liberar', 'primary', go));
+      dc.querySelector('.g-pw').addEventListener('keydown', function(e) { if (e.key === 'Enter') go(); });
+    }
+    function loadFiles(quiet) {
+      if (!drivePw()) { drawGate(''); return Promise.resolve(); }
+      if (!quiet) dc.innerHTML = '<div class="mg-empty">Carregando registros do Drive…</div>';
+      return drivePost({ action: 'showFiles', showId: sh.id }).then(function(r) {
+        if (r.error) throw new Error(r.error);
+        files = r.files || []; folderUrl = r.folderUrl || folderUrl; drawFiles();
+      }).catch(function(e) {
+        if (e && e.auth) { drawGate('Senha incorreta.'); return; }
+        const m = (e && e.message) || ''; dc.innerHTML = '<div style="font-weight:700;">📷 Fotos e registros</div><div class="mg-status err" style="margin-top:8px;">' + esc(/permiss|authoriz|autoriz|DriveApp/i.test(m) ? 'O Apps Script ainda não tem permissão do Drive. Siga o passo “Autorizar o Drive” do guia.' : (m || 'Sem conexão com o Apps Script.')) + '</div>';
+        dc.appendChild(btn('Tentar de novo', 'ghost small', function() { loadFiles(); }));
+      });
+    }
+    const gal = document.createElement('input'); gal.type = 'file'; gal.accept = 'image/*'; gal.multiple = true; gal.hidden = true;
+    const cam = document.createElement('input'); cam.type = 'file'; cam.accept = 'image/*'; cam.setAttribute('capture', 'environment'); cam.hidden = true;
+    function drawFiles() {
+      dc.innerHTML = '<div style="font-weight:700;">📷 Fotos e registros <span style="color:#8E8A82;font-weight:400;font-size:12.5px;">(' + files.length + ' no Drive)</span></div>';
+      const a = mk('div', 'mg-actions'); a.style.margin = '10px 0';
+      a.appendChild(btn('📷 Tirar foto', 'primary small', function() { cam.value = ''; cam.click(); }));
+      a.appendChild(btn('🖼️ Da galeria', 'ghost small', function() { gal.value = ''; gal.click(); }));
+      if (folderUrl) { const l = btn('📁 Pasta no Drive', 'ghost small', function() { window.open(folderUrl, '_blank'); }); a.appendChild(l); }
+      dc.appendChild(a); dc.appendChild(gal); dc.appendChild(cam);
+      const prog = mk('div', 'rec-prog'); prog.style.display = 'none'; prog.innerHTML = '<span></span><div class="bar"><i></i></div>'; dc.appendChild(prog); dc._prog = prog;
+      const imgs = files.filter(function(f) { return /^image\//.test(f.mime); });
+      if (imgs.length) {
+        const tb = mk('div', 'mg-actions'); tb.style.margin = '4px 0';
+        tb.appendChild(btn(thumbsOn ? 'Ocultar miniaturas' : '🖼 Mostrar miniaturas', 'ghost small', function() { thumbsOn = !thumbsOn; drawFiles(); if (thumbsOn) fetchThumbs(); }));
+        dc.appendChild(tb);
+        if (thumbsOn) {
+          const g = mk('div', 'rec-grid');
+          imgs.forEach(function(f) {
+            const t = mk('div', 'th'); const src = localThumbs[f.id] || serverThumbs[f.id];
+            if (src) t.innerHTML = '<img alt="" src="' + src + '">'; else t.textContent = '…';
+            t.addEventListener('click', function() { const s2 = localThumbs[f.id] || serverThumbs[f.id]; if (!s2) { window.open(f.url, '_blank'); return; } lb.querySelector('img').src = s2; const ab = lb.querySelector('.v5-act'); ab.innerHTML = ''; ab.appendChild(btn('Abrir original no Drive', 'primary', function() { window.open(f.url, '_blank'); })); ab.appendChild(btn('Fechar', 'ghost', function() { lb.classList.remove('show'); })); lb.classList.add('show'); });
+            t.setAttribute('data-fid', f.id); g.appendChild(t);
+          });
+          dc.appendChild(g);
+        }
+      }
+      const list = mk('div', 'rec-files'); list.style.marginTop = '8px';
+      if (!files.length) list.innerHTML = '<div class="mg-empty" style="padding:10px 0;">Nenhum registro ainda. Tire uma foto ou escolha da galeria; tudo vai automaticamente para o Drive.</div>';
+      files.forEach(function(f) {
+        const r = mk('div', 'rf', '<span>' + (/^image\//.test(f.mime) ? '🖼️' : '📄') + '</span><div class="nm">' + esc(f.name) + '<br><small>' + fmtSize(f.size) + '</small></div>');
+        const o = document.createElement('button'); o.className = 'mg-mini'; o.type = 'button'; o.textContent = 'Abrir'; o.addEventListener('click', function() { window.open(f.url, '_blank'); });
+        const d = document.createElement('button'); d.className = 'mg-mini danger'; d.type = 'button'; d.textContent = '🗑';
+        d.addEventListener('click', function() { if (!confirm('Excluir “' + f.name + '” do Drive? (vai para a lixeira)')) return; drivePost({ action: 'deleteShowFile', showId: sh.id, fileId: f.id }).then(function(x) { if (x.error) throw new Error(x.error); toast('Arquivo excluído'); return loadFiles(true); }).catch(function() { toast('Não consegui excluir.'); }); });
+        r.appendChild(o); r.appendChild(d); list.appendChild(r);
+      });
+      dc.appendChild(list);
+    }
+    function fetchThumbs() {
+      const need = files.filter(function(f) { return /^image\//.test(f.mime) && !localThumbs[f.id] && !serverThumbs[f.id]; }).slice(0, 12).map(function(f) { return f.id; });
+      if (!need.length) return;
+      drivePost({ action: 'showThumbs', showId: sh.id, ids: need }).then(function(r) {
+        if (r.error) throw new Error(r.error);
+        Object.keys(r.thumbs || {}).forEach(function(k) { serverThumbs[k] = r.thumbs[k]; });
+        const any = files.some(function(f) { return /^image\//.test(f.mime) && !localThumbs[f.id] && !serverThumbs[f.id]; });
+        drawFiles(); if (thumbsOn && any && need.length === 12) { /* há mais: o usuário toca em “Mostrar” de novo */ }
+      }).catch(function() { toast('Não consegui carregar as miniaturas. Use “Abrir”.'); });
+    }
+    function handleFiles(list) {
+      list = Array.prototype.slice.call(list || []); if (!list.length) return;
+      const prog = dc._prog; prog.style.display = ''; let ok = 0, bad = 0, i = 0;
+      const sp = prog.querySelector('span'), bar = prog.querySelector('.bar i');
+      function next() {
+        if (i >= list.length) {
+          sp.textContent = ok + ' enviada' + (ok === 1 ? '' : 's') + ' para o Drive' + (bad ? ' · ' + bad + ' com erro' : '') + '.'; bar.style.width = '100%';
+          if (ok && !sh._autoSet && sh.setlist.length) { sh._autoSet = true; saveSetlistToDrive(true); }
+          setTimeout(function() { loadFiles(true); }, 600); return;
+        }
+        const f = list[i]; sp.textContent = 'Enviando ' + (i + 1) + ' de ' + list.length + '…'; bar.style.width = Math.round(i / list.length * 100) + '%';
+        shrinkImage(f, 1600, 0.82).then(function(b) {
+          const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+          return toB64(b).then(function(b64) {
+            const nm = 'foto-' + stamp + '-' + (i + 1) + '.jpg';
+            return drivePost({ action: 'uploadShowFile', showId: sh.id, name: nm, mime: 'image/jpeg', data: b64 }).then(function(r) {
+              if (r.error) throw new Error(r.error);
+              if (r.file) { try { localThumbs[r.file.id] = URL.createObjectURL(b); } catch (e) {} }
+              folderUrl = r.folderUrl || folderUrl;
+            });
+          });
+        }).then(function() { ok++; }, function(e) { bad++; if (e && e.auth) { i = list.length; drawGate('Senha incorreta.'); } }).then(function() { i++; next(); });
+      }
+      next();
+    }
+    gal.addEventListener('change', function() { handleFiles(gal.files); });
+    cam.addEventListener('change', function() { handleFiles(cam.files); });
+    loadFiles();
+  }
+  window.openShowRecord = openRecord;
+})();
+
 </script>
 </body>
 </html>
