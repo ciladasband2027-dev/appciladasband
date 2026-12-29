@@ -1125,7 +1125,8 @@
     .ag-chip.done { background:#ECE7DC; color:#0A0A0A; border-color:#ECE7DC; }
     .mg-card select { width:100%; background:#0F0F0F; color:#EFEBE3; border:1px solid #2F2F2F; border-radius:10px; padding:11px 12px; font-size:15px; margin-top:5px; font-family:var(--font-ui); }
     .mg-card input[type=date], .mg-card input[type=time] { color-scheme:dark; }
-    .ag-two { display:flex; gap:10px; } .ag-two > label { flex:1; }
+    .ag-two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; } .ag-two > label { min-width:0; }
+    .ag-two input, .v5-two input, #setlist-date-input, #setlist-time-input { min-width:0; max-width:100%; width:100%; box-sizing:border-box; -webkit-appearance:none; appearance:none; min-height:44px; display:block; }
     .ag-set { margin-top:12px; padding:10px 12px; border:1px dashed #333; border-radius:12px; font-size:13px; color:#B9B3A6; }
     .ag-set .mg-actions { margin-top:8px; }
     .mg-btn.small { padding:8px 11px; font-size:12.5px; }
@@ -1268,14 +1269,14 @@
 /* ===== v5: salvar setlist, apresentação, modo palco, registro de shows ===== */
 .tool-btn.tool-primary { background:linear-gradient(180deg,#F6EFE0,#E3DAC6) !important; color:#0A0A0A !important; border-color:transparent !important; font-weight:700; }
 .v5-ov { position:fixed; inset:0; z-index:5800; background:rgba(0,0,0,.62); display:none; align-items:center; justify-content:center; padding:18px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
-.v5-ov.show { display:flex; }
+.v5-ov.show { display:flex; } #v5-cf { z-index:9500; }
 .v5-card { width:100%; max-width:440px; max-height:92vh; overflow:auto; background:linear-gradient(160deg,#16140f,#0d0c0a); border:1px solid rgba(230,174,79,.25); border-radius:22px; padding:20px; color:#EFEBE3; box-shadow:0 24px 70px rgba(0,0,0,.7); }
 .v5-card h3 { font-family:var(--font-head); font-size:21px; margin:0 0 4px; color:#F4F1EA; }
 .v5-hint { color:#8E8A82; font-size:12.5px; margin:0 0 6px; line-height:1.4; }
 .v5-card label { display:block; font-size:12px; color:#8E8A82; margin-top:12px; letter-spacing:.04em; }
 .v5-card input[type=text], .v5-card input[type=date], .v5-card input[type=time], .v5-card input[type=password], .v5-card textarea, .v5-card select { width:100%; background:#0F0F0F; color:#EFEBE3; border:1px solid #2F2F2F; border-radius:10px; padding:11px 12px; font-size:15px; margin-top:5px; font-family:var(--font-ui); color-scheme:dark; }
 .v5-card textarea { resize:vertical; }
-.v5-two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.v5-two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; } .v5-two > label { min-width:0; }
 .v5-chk { display:flex !important; align-items:center; gap:9px; font-size:13.5px !important; color:#D8D3C6 !important; letter-spacing:0 !important; margin-top:9px !important; }
 .v5-chk input { width:auto !important; margin:0 !important; }
 .v5-chk[hidden] { display:none !important; }
@@ -1311,6 +1312,13 @@
 .pv-dark .pv-n { width:30px; height:30px; border-radius:50%; border:1.5px solid #E6AE4F; color:#F6D58E; background:rgba(230,174,79,.08); display:flex; align-items:center; justify-content:center; font-family:var(--font-head); font-weight:700; font-size:12px; flex:0 0 auto; }
 .pv-t b { font-family:var(--font-head); font-weight:600; font-size:15.5px; display:block; } .pv-t small { color:#8e8a82; font-size:12px; }
 .pv-dark .pv-row.med { border-color:rgba(230,174,79,.45); background:linear-gradient(145deg,rgba(230,174,79,.18),rgba(230,174,79,.04)); } .pv-dark .pv-row.med small { color:#d9c08a; }
+.pv-bandlbl { text-align:center; color:#E6AE4F; letter-spacing:.7em; font-size:11px; font-weight:600; margin-top:20px; padding-left:.7em; }
+.pv-cover .pv-h1 { margin-top:16px; }
+.pv-btn { display:block; width:100%; margin-top:26px; padding:16px; border:0; border-radius:16px; background:linear-gradient(180deg,#F4EFE3,#DDD5C3); color:#14110C; font-weight:700; font-size:15px; font-family:var(--font-ui); cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+.pv-lh { display:flex; align-items:center; gap:12px; margin-bottom:12px; } .pv-lh img { width:44px; height:44px; border-radius:50%; mix-blend-mode:screen; }
+.pv-lt { flex:1; min-width:0; } .pv-lt b { font-family:var(--font-head); font-size:21px; display:block; } .pv-lt small { color:#E6AE4F; letter-spacing:.22em; font-size:9px; font-weight:700; }
+.pv-bk { background:transparent; border:1px solid #333; color:#B9B3A6; border-radius:999px; padding:7px 12px; font-size:12px; cursor:pointer; font-family:var(--font-ui); }
+.pv-sub { display:flex; justify-content:space-between; gap:8px; color:#8e8a82; font-size:10px; letter-spacing:.12em; margin:6px 4px 12px; }
 .pv-foot { text-align:center; margin-top:22px; color:#8e8a82; font-size:12px; letter-spacing:.05em; white-space:pre-line; }
 .pv-light { background:#F5F0E6; color:#16130e; padding:0 0 26px; }
 .pv-light .pv-band { background:#000; padding:22px 24px 16px; text-align:center; } .pv-light .pv-band img { width:108px; height:108px; } .pv-light .pv-band p { color:#E6AE4F; letter-spacing:.4em; font-size:10px; font-weight:600; margin-top:6px; }
@@ -2136,7 +2144,7 @@
 
   // ---------- Criar Nova Lista (guarda a atual no histórico, depois limpa) ----------
   function criarNovaLista() {
-    const ok = confirm('Isso vai guardar a lista atual no histórico e começar uma nova do zero. Tem certeza?');
+    const ok = cf('Isso vai guardar a lista atual no histórico e começar uma nova do zero. Tem certeza?');
     if (!ok) return;
     if (window.bandSave) window.bandSave.setCurrent(null);
     const params = new URLSearchParams();
@@ -2168,7 +2176,7 @@
   // Limpar rapidamente enquanto ainda está marcando (sem sair da tela)
   document.getElementById('selection-clear-btn').addEventListener('click', function() {
     if (selectedIds.length === 0) return;
-    if (!confirm('Limpar as músicas marcadas até agora?')) return;
+    if (!cf('Limpar as músicas marcadas até agora?')) return;
     selectedIds = [];
     updateSelectionCount();
     renderList();
@@ -3151,7 +3159,7 @@
         const idx = parseInt(btn.getAttribute('data-del-idx'), 10);
         const entry = setlistHistory[idx];
         if (!entry) return;
-        if (!confirm('Excluir esse setlist arquivado? Essa ação não pode ser desfeita.')) return;
+        if (!cf('Excluir esse setlist arquivado? Essa ação não pode ser desfeita.')) return;
         fetch(API_URL + '?action=deleteHistoryEntry&archivedAt=' + encodeURIComponent(entry.archivedAt))
           .then(function(res) { return res.json(); })
           .then(function(data) {
@@ -3165,7 +3173,7 @@
 
   document.getElementById('history-clear-all-btn').addEventListener('click', function() {
     if (setlistHistory.length === 0) return;
-    if (!confirm('Apagar TODO o histórico de setlists anteriores (' + setlistHistory.length + ')? Essa ação não pode ser desfeita.')) return;
+    if (!cf('Apagar TODO o histórico de setlists anteriores (' + setlistHistory.length + ')? Essa ação não pode ser desfeita.')) return;
     fetch(API_URL + '?action=clearHistory')
       .then(function(res) { return res.json(); })
       .then(function(data) {
@@ -3206,7 +3214,7 @@
     document.getElementById('history-pres-btn').addEventListener('click', function() { window.bandPres.open(window.bandPres.fromEntry(entry)); });
     document.getElementById('history-stage-btn').addEventListener('click', function() { window.bandStage.open(entry.selection.slice(), 0); });
     document.getElementById('history-use-btn').addEventListener('click', function() {
-      if (!confirm('Isso vai substituir o setlist atual por este (o atual, se tiver músicas, também vai pro histórico). Continuar?')) return;
+      if (!cf('Isso vai substituir o setlist atual por este (o atual, se tiver músicas, também vai pro histórico). Continuar?')) return;
       const params = new URLSearchParams();
       params.set('action', 'archiveAndReset');
       params.set('selection', JSON.stringify(selectedIds));
@@ -4213,7 +4221,7 @@
         });
       });
       db.addEventListener('click', function() {
-        if (!confirm('Excluir "' + s.title + '" de vez? Isso vale para todos os músicos.')) return;
+        if (!cf('Excluir "' + s.title + '" de vez? Isso vale para todos os músicos.')) return;
         db.disabled = true; db.textContent = '…';
         post({ action: 'deleteSong', id: s.id }).then(function(r) {
           if (r.error) { alert(r.error); db.disabled = false; db.textContent = 'Excluir'; return; }
@@ -4393,7 +4401,7 @@
     }));
     sa.appendChild(btn('Carregar no setlist atual', 'ghost small', function() {
       if (!setlist.length) { toast('Este show não tem setlist.'); return; }
-      if (selectedIds.length && !confirm('Isso substitui o setlist atual por este. Continuar?')) return;
+      if (selectedIds.length && !cf('Isso substitui o setlist atual por este. Continuar?')) return;
       selectedIds = setlist.filter(function(id) { return SONGS.some(function(s) { return s.id === id; }); });
       if (window.bandSave) window.bandSave.setCurrent(link.ref ? { archivedAt: link.ref, name: link.name } : null);
       setlistDate = el.querySelector('.e-date').value; setlistTime = el.querySelector('.e-time').value; setlistLocal = local.value.trim();
@@ -4427,7 +4435,7 @@
     act.appendChild(btn('Cancelar', 'ghost', function() { el.remove(); }));
     if (sh.status !== 'realizado') act.appendChild(btn('✅ Marcar como realizado e registrar', 'ghost', function() { el.querySelector('.e-status').value = 'realizado'; wantRec = true; act.querySelector('.mg-btn.primary').click(); }));
     if (!isNew) act.appendChild(btn('Excluir show', 'danger', function() {
-      if (!confirm('Excluir este show da agenda?')) return;
+      if (!cf('Excluir este show da agenda?' + (sh.folderUrl ? ' A pasta dele no Drive (fotos) continua guardada; para apagar, abra o show em Realizados e use “Excluir pasta”.' : ''))) return;
       busy(true); openPost({ action: 'deleteShow', id: sh.id }).then(function(r) { if (r.error) throw new Error(r.error); toast('Show excluído'); return reload(); })
         .catch(function() { busy(false); st.className = 'mg-status err'; st.textContent = 'Não consegui excluir. Tente de novo.'; });
     }));
@@ -4461,7 +4469,7 @@
         openPost({ action: 'upsertVenue', id: v.id, name: nn.trim() }).then(function(r) { if (r.error) { toast(r.error); return; } toast('Local atualizado'); return reload(); }).catch(function() { toast('Sem conexão.'); });
       });
       db.addEventListener('click', function() {
-        if (!confirm('Excluir o local "' + v.name + '"? Shows já agendados mantêm o nome dele.')) return;
+        if (!cf('Excluir o local "' + v.name + '"? Shows já agendados mantêm o nome dele.')) return;
         openPost({ action: 'deleteVenue', id: v.id }).then(function(r) { if (r.error) { toast(r.error); return; } toast('Local excluído'); return reload(); }).catch(function() { toast('Sem conexão.'); });
       });
       row.querySelector('.mg-row-btns').appendChild(eb); row.querySelector('.mg-row-btns').appendChild(db); body.appendChild(row);
@@ -4647,7 +4655,7 @@
     }));
     act.appendChild(btn('Cancelar', 'ghost', function() { el.remove(); }));
     if (!isNew) act.appendChild(btn('Excluir medley', 'danger', function() {
-      if (!confirm('Excluir o medley "' + m.name + '"? As músicas dele continuam no catálogo.')) return;
+      if (!cf('Excluir o medley "' + m.name + '"? As músicas dele continuam no catálogo.')) return;
       busy(true); openPost({ action: 'deleteMedley', id: m.id }).then(function(r) { if (r.error) throw new Error(r.error); toast('Medley excluído'); return reloadMedleys(); })
         .catch(function() { busy(false); st.className = 'mg-status err'; st.textContent = 'Não consegui excluir. Tente de novo.'; });
     }));
@@ -4752,7 +4760,7 @@
     }));
     act.appendChild(btn('Cancelar', 'ghost', function() { ov.classList.remove('show'); }));
     act.appendChild(btn('Excluir setlist', 'danger', function() {
-      if (!confirm('Excluir esse setlist gravado? Essa ação não pode ser desfeita.')) return;
+      if (!cf('Excluir esse setlist gravado? Essa ação não pode ser desfeita.')) return;
       busy(true);
       fetch(API_URL + '?action=deleteHistoryEntry&archivedAt=' + encodeURIComponent(entry.archivedAt)).then(function(r) { return r.json(); }).then(function(d) {
         setlistHistory = d.history || []; ov.classList.remove('show'); toast('Setlist excluído'); renderHistoryList();
@@ -4832,6 +4840,24 @@
     set: function(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
     del: function(k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
+
+  // ---------------------------------------------------------------- confirmação própria (o navegador interno do WhatsApp/Instagram bloqueia confirm())
+  (function() {
+    const ov = document.createElement('div'); ov.id = 'v5-cf'; ov.className = 'v5-ov';
+    ov.innerHTML = '<div class="v5-card"><h3 id="v5cf-t">Confirmar</h3><p class="v5-hint" id="v5cf-m"></p><div class="v5-act"><button type="button" class="mg-btn ghost" id="v5cf-no">Cancelar</button><button type="button" class="mg-btn primary" id="v5cf-yes">Confirmar</button></div></div>';
+    document.body.appendChild(ov);
+    let tgt = null;
+    document.addEventListener('click', function(e) { if (ov.contains(e.target)) return; tgt = (e.target.closest && e.target.closest('button,a,[role=button]')) || e.target; }, true);
+    window.cf = function(msg) {
+      if (window.cf.ok) { window.cf.ok = false; return true; }
+      const t = tgt; document.getElementById('v5cf-m').textContent = msg; ov.classList.add('show');
+      const yes = document.getElementById('v5cf-yes'), no = document.getElementById('v5cf-no');
+      function close() { ov.classList.remove('show'); yes.onclick = null; no.onclick = null; }
+      no.onclick = close;
+      yes.onclick = function() { close(); if (t && t.isConnected) { window.cf.ok = true; t.click(); setTimeout(function() { window.cf.ok = false; }, 50); } };
+      return false;
+    };
+  })();
   function today() { return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   function dateLong(iso) { const p = String(iso || '').split('-'); return p.length === 3 ? (parseInt(p[2], 10) + ' ' + MES[parseInt(p[1], 10) - 1] + ' ' + p[0]) : ''; }
@@ -4844,15 +4870,17 @@
   function srcFromState() { const c = curSaved(); return { name: c ? c.name : '', date: setlistDate, time: setlistTime, local: setlistLocal, ids: selectedIds.slice() }; }
   function srcFromEntry(e) { return { name: e.name || '', date: e.date || '', time: e.time || '', local: e.local || '', ids: (e.selection || []).slice(), archivedAt: e.archivedAt }; }
   function srcFromShow(sh) { return { name: sh.setlistName || '', date: sh.date || '', time: sh.time || '', local: sh.venueName || '', ids: (sh.setlist || []).slice() }; }
-  function prep(src) {
-    const items = []; let total = 0, nodur = 0;
+  function prep(src, style) {
+    const items = []; let total = 0, nodur = 0; const gc = {};
     (src.ids || []).forEach(function(id) {
       const s = songById(id); if (!s) return;
       const med = !!s.isMedley;
       items.push({ title: s.title, artist: med ? '' : pdfArtist(s), medley: med, sub: med ? ('Pot-pourri · ' + (s.comps ? s.comps.length : '') + ' músicas em sequência') : pdfArtist(s) });
       if (s.dur) total += s.dur; else nodur++;
+      const g = String(s.genre || '').trim(); if (g && !med) gc[g] = (gc[g] || 0) + 1;
     });
-    return { items: items, total: total, nodur: nodur, name: src.name || '', date: src.date || '', time: src.time || '', local: src.local || '' };
+    const top = Object.keys(gc).sort(function(a, b) { return gc[b] - gc[a]; })[0] || '';
+    return { items: items, total: total, nodur: nodur, name: src.name || '', date: src.date || '', time: src.time || '', local: src.local || '', style: String(style || src.style || '').trim() || top || 'Pop Rock' };
   }
   function infoCols(p) {
     const a = [], b = [];
@@ -4860,13 +4888,14 @@
     if (p.time) a.push(['Horário', p.time]);
     if (p.local) a.push(['Local', p.local]);
     b.push(['Músicas', String(p.items.length)]);
-    if (p.total) b.push(['Duração', 'aprox. ' + fmtTotal(p.total)]);
+    if (p.total) b.push(['Duração', '≈ ' + fmtTotal(p.total)]);
+    if (p.style) b.push(['Estilo', p.style]);
     return [a, b];
   }
 
   // ---------------------------------------------------------------- PDF de apresentação (jsPDF)
   function buildPresPdf(src, o) {
-    const p = prep(src);
+    const p = prep(src, o.style);
     const J = window.jspdf && window.jspdf.jsPDF; if (!J) throw new Error('nolib');
     const phone = o.format !== 'a4';
     const doc = new J({ unit: 'pt', format: phone ? [390, 844] : 'a4', orientation: 'portrait' });
@@ -4920,16 +4949,21 @@
     const rowH = dark ? 42 : 38, gap = dark ? 6 : 0;
     let first = true;
     // ---------- páginas ----------
-    const ic = infoCols(p);
+    const ic = infoCols(p).map(function(g) { return g.map(function(c) { return [c[0], String(c[1]).replace('≈ ', 'aprox. ')]; }); });
     if (dark) {
       page(true); first = false;
-      const lw = Math.min(190, dh * 0.22); img(195 - lw / 2, 40, lw, lw);
-      let y = 40 + lw + 46;
-      txt('Setlist do show', 195, y, 28, 'times', 'bold', C.tx, { align: 'center' }); y += 8;
-      if (p.name) { const sz = fit(p.name, 320, 16, 9); doc.setFont('times', 'normal'); col(C.am2, 'text'); doc.setFontSize(sz * k); doc.text(p.name, U(195), U(y + 18), { align: 'center' }); y += 18; }
-      y += 22;
-      if (ic[0].length) { cols(ic[0], y, 62); y += 62; col(C.am, 'draw'); doc.setLineWidth(0.8 * k); doc.line(U(60), U(y + 16), U(330), U(y + 16)); y += 32; }
-      cols(ic[1], y, 62);
+      const sc = dh < 700 ? 0.78 : 1;
+      const lw = Math.min(190, dh * 0.23); let y = dh * 0.08; img(195 - lw / 2, y, lw, lw); y += lw + 30 * sc;
+      doc.setCharSpace(7 * k); txt('BAND', 195 + 3.5, y, 11, 'helvetica', 'bold', C.am, { align: 'center' }); doc.setCharSpace(0); y += 38 * sc;
+      txt('Setlist do show', 195, y, 28, 'times', 'bold', C.tx, { align: 'center' });
+      if (p.name) { const sz = fit(p.name, 320, 15, 9); doc.setFont('times', 'italic'); col(C.am2, 'text'); doc.setFontSize(sz * k); doc.text(p.name, U(195), U(y + 22), { align: 'center' }); y += 22; }
+      y += 28 * sc;
+      if (ic[0].length) { cols(ic[0], y, 62); y += 62; col(C.am, 'draw'); doc.setLineWidth(0.8 * k); doc.line(U(60), U(y + 14 * sc), U(330), U(y + 14 * sc)); y += 28 * sc; }
+      cols(ic[1], y, 62); y += 62 + 22 * sc;
+      // botão (leva para a página do repertório)
+      col([236, 231, 220], 'fill'); doc.roundedRect(U(28), U(y), U(334), U(50), U(16), U(16), 'F');
+      txt('Ver repertório completo ›', 195, y + 30, 14.5, 'helvetica', 'bold', [20, 17, 12], { align: 'center' });
+      try { doc.link(U(28), U(y), U(334), U(50), { pageNumber: 2 }); } catch (e) {}
       footLine(true);
     } else {
       page(true); first = false;
@@ -5018,15 +5052,15 @@
     '<div class="pres-opts"><span class="pres-seg" id="pres-theme"><button type="button" data-t="dark">Escura</button><button type="button" data-t="light">Clara</button></span>' +
     '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pres-art" checked> artistas</label>' +
     '<span class="pres-seg" id="pres-fmt"><button type="button" data-f="phone">Celular</button><button type="button" data-f="a4">A4</button></span>' +
-    '<input type="text" id="pres-foot" maxlength="120" placeholder="Rodapé (ex.: @ciladasband · contato)"></div>' +
+    '<input type="text" id="pres-style" maxlength="30" placeholder="Estilo (ex.: Pop Rock)"><input type="text" id="pres-foot" maxlength="120" placeholder="Rodapé (ex.: Obrigado pela noite! · @ciladasband)"></div>' +
     '<div class="pres-scroll"><div id="pres-view"></div></div>' +
     '<div class="pres-bar"><button type="button" class="mg-btn primary" id="pres-pdf">📄 PDF</button><button type="button" class="mg-btn ghost" id="pres-link">🔗 Link</button></div>';
   document.body.appendChild(pres);
-  let presSrc = null, presReadOnly = false, presFromHash = false, presFooterOverride = null;
-  function eff() { return { theme: PO.theme, format: PO.format, artists: PO.artists, footer: presFooterOverride !== null ? presFooterOverride : PO.footer }; }
-  const PO = { theme: LS.get('band_pres_theme') || 'dark', format: LS.get('band_pres_fmt') || 'phone', artists: LS.get('band_pres_art') !== '0', footer: LS.get('band_pres_foot') || '' };
+  let presSrc = null, presReadOnly = false, presFromHash = false, presFooterOverride = null, presStyleOverride = null, presView = 'cover';
+  function eff() { return { theme: PO.theme, format: PO.format, artists: PO.artists, footer: presFooterOverride !== null ? presFooterOverride : PO.footer, style: presStyleOverride !== null ? presStyleOverride : PO.style }; }
+  const PO = { theme: LS.get('band_pres_theme') || 'dark', format: LS.get('band_pres_fmt') || 'phone', artists: LS.get('band_pres_art') !== '0', footer: LS.get('band_pres_foot') || '', style: LS.get('band_pres_style') || '' };
   function presRender() {
-    const p = prep(presSrc), dark = PO.theme !== 'light', ic = infoCols(p);
+    const p = prep(presSrc, eff().style), dark = PO.theme !== 'light', ic = infoCols(p);
     const lg = getLogoBase64(), logo = lg ? '<img class="pv-logo" alt="CiLADAs Band" src="data:image/png;base64,' + lg + '">' : '';
     const cardHtml = function(a) { return a.length ? '<div class="pv-card">' + a.map(function(c) { return '<div><small>' + esc(c[0]) + '</small><b>' + esc(c[1]) + '</b></div>'; }).join('') + '</div>' : ''; };
     const rows = p.items.map(function(it, i) {
@@ -5034,9 +5068,13 @@
     }).join('');
     const foot = eff().footer ? '<div class="pv-foot">' + esc(eff().footer) + '</div>' : '';
     let html;
-    if (dark) {
-      html = '<div class="pv pv-dark">' + logo + '<div class="pv-h1">Setlist do show</div>' + (p.name ? '<div class="pv-name">' + esc(p.name) + '</div>' : '') + cardHtml(ic[0]) + (ic[0].length ? '<div class="pv-rule"></div>' : '') + cardHtml(ic[1]) +
-        '<div class="pv-sec">Repertório</div>' + (rows || '<div class="pv-foot">Setlist vazio.</div>') + foot + '</div>';
+    if (dark && presView === 'cover') {
+      html = '<div class="pv pv-dark pv-cover">' + logo + '<div class="pv-bandlbl">BAND</div><div class="pv-h1">Setlist do show</div>' + (p.name ? '<div class="pv-name">' + esc(p.name) + '</div>' : '') + cardHtml(ic[0]) + (ic[0].length ? '<div class="pv-rule"></div>' : '') + cardHtml(ic[1]) +
+        '<button type="button" class="pv-btn" id="pv-go">Ver repertório completo ›</button>' + foot + '</div>';
+    } else if (dark) {
+      html = '<div class="pv pv-dark pv-listv"><div class="pv-lh">' + (lg ? '<img alt="" src="data:image/png;base64,' + lg + '">' : '') + '<div class="pv-lt"><b>CiLADAs Band</b><small>SETLIST' + (p.date ? ' · ' + esc(dateLong(p.date).toUpperCase()) : '') + '</small></div><button type="button" class="pv-bk" id="pv-back">‹ Capa</button></div>' +
+        '<div class="pv-sub"><span>' + esc((p.local || '').toUpperCase()) + '</span><span>' + p.items.length + ' MÚSICAS' + (p.total ? ' · ≈ ' + esc(fmtTotal(p.total).toUpperCase().replace(/\s+/g, '')) : '') + '</span></div>' +
+        (rows || '<div class="pv-foot">Setlist vazio.</div>') + foot + '</div>';
     } else {
       html = '<div class="pv pv-light"><div class="pv-band">' + logo.replace('pv-logo', '') + '<p>SETLIST DO SHOW</p></div>' +
         (ic[0].length ? '<div class="pv-meta">' + ic[0].map(function(c) { return '<div><small>' + esc(c[0]) + '</small><b>' + esc(c[1]) + '</b></div>'; }).join('') + '</div>' : '') +
@@ -5046,19 +5084,22 @@
     $('pres-view').innerHTML = html;
     Array.prototype.forEach.call(pres.querySelectorAll('#pres-theme button'), function(b) { b.classList.toggle('on', b.getAttribute('data-t') === PO.theme); });
     Array.prototype.forEach.call(pres.querySelectorAll('#pres-fmt button'), function(b) { b.classList.toggle('on', b.getAttribute('data-f') === PO.format); });
-    $('pres-art').checked = PO.artists; if (document.activeElement !== $('pres-foot')) $('pres-foot').value = eff().footer;
+    $('pres-art').checked = PO.artists; if (document.activeElement !== $('pres-foot')) $('pres-foot').value = eff().footer; if (document.activeElement !== $('pres-style')) $('pres-style').value = presStyleOverride !== null ? presStyleOverride : PO.style;
   }
   pres.addEventListener('click', function(e) {
-    const t = e.target.closest && e.target.closest('#pres-theme button'); if (t) { PO.theme = t.getAttribute('data-t'); LS.set('band_pres_theme', PO.theme); presRender(); return; }
+    if (e.target.closest && e.target.closest('#pv-go')) { presView = 'list'; presRender(); pres.querySelector('.pres-scroll').scrollTop = 0; return; }
+    if (e.target.closest && e.target.closest('#pv-back')) { presView = 'cover'; presRender(); pres.querySelector('.pres-scroll').scrollTop = 0; return; }
+    const t = e.target.closest && e.target.closest('#pres-theme button'); if (t) { PO.theme = t.getAttribute('data-t'); LS.set('band_pres_theme', PO.theme); presView = 'cover'; presRender(); return; }
     const f = e.target.closest && e.target.closest('#pres-fmt button'); if (f) { PO.format = f.getAttribute('data-f'); LS.set('band_pres_fmt', PO.format); presRender(); }
   });
   $('pres-art').addEventListener('change', function(e) { PO.artists = e.target.checked; LS.set('band_pres_art', PO.artists ? '1' : '0'); presRender(); });
+  $('pres-style').addEventListener('input', function(e) { PO.style = e.target.value; LS.set('band_pres_style', PO.style); presRender(); });
   $('pres-foot').addEventListener('input', function(e) { PO.footer = e.target.value; LS.set('band_pres_foot', PO.footer); presRender(); });
   function presOpen(src, opts) {
     opts = opts || {};
     if (!src.ids || !src.ids.length) { toast('O setlist está vazio.'); return; }
     presSrc = src; presReadOnly = !!opts.readOnly; presFromHash = !!opts.fromHash; presFooterOverride = opts.footer !== undefined ? String(opts.footer || '') : null;
-    $('pres-foot').style.display = presReadOnly ? 'none' : ''; $('pres-fmt').style.display = '';
+    $('pres-foot').style.display = presReadOnly ? 'none' : ''; $('pres-style').style.display = presReadOnly ? 'none' : ''; presView = 'cover'; presStyleOverride = opts.style !== undefined ? String(opts.style || '') : null; $('pres-fmt').style.display = '';
     $('pres-link').style.display = presReadOnly ? 'none' : '';
     pres.querySelector('.pres-top h2').textContent = presReadOnly ? (src.name || 'Setlist do show') : 'Apresentação do show';
     $('pres-close').style.display = presReadOnly ? 'none' : '';
@@ -5087,9 +5128,10 @@
     const el = $('v5-linkurl');
     (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).then(function() { toast('Link copiado'); }).catch(function() { el.select(); try { document.execCommand('copy'); toast('Link copiado'); } catch (e) { toast('Copie o link manualmente.'); } });
   });
+  function p0style() { return prep(presSrc, eff().style).style; }
   $('pres-link').addEventListener('click', function() {
     const s = presSrc; toast('Gerando link…');
-    openPost({ action: 'share', selection: s.ids, name: s.name || '', date: s.date || '', time: s.time || '', local: s.local || '', notes: '', footer: eff().footer }).then(function(r) {
+    openPost({ action: 'share', selection: s.ids, name: s.name || '', date: s.date || '', time: s.time || '', local: s.local || '', notes: '', footer: eff().footer, style: p0style() }).then(function(r) {
       if (r.error) throw new Error(r.error);
       const url = location.href.split('#')[0] + '#/p/' + r.code;
       $('v5-linkurl').value = url;
@@ -5109,7 +5151,7 @@
       if (!SONGS || !SONGS.length) { if (++tries < 80) { setTimeout(go, 250); } return; }
       fetch(API_URL + '?action=shared&code=' + encodeURIComponent(m[1])).then(function(r) { return r.json(); }).then(function(d) {
         if (d.error) { toast(d.error); return; }
-        presOpen({ name: d.name || '', date: d.date || '', time: d.time || '', local: d.local || '', ids: d.selection || [] }, { readOnly: true, fromHash: true, footer: d.footer || '' });
+        presOpen({ name: d.name || '', date: d.date || '', time: d.time || '', local: d.local || '', ids: d.selection || [] }, { readOnly: true, fromHash: true, footer: d.footer || '', style: d.style || '' });
         $('pres-link').style.display = 'none';
       }).catch(function() { toast('Sem conexão. Tente de novo.'); });
     })();
@@ -5353,8 +5395,8 @@
     if (!sOpen) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
-    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Spacebar') { e.preventDefault(); e.stopImmediatePropagation(); stStep(1); }
-    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); e.stopImmediatePropagation(); stStep(-1); }
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Spacebar' || k === 'Enter' || k === 'MediaTrackNext') { e.preventDefault(); e.stopImmediatePropagation(); stStep(1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'MediaTrackPrevious') { e.preventDefault(); e.stopImmediatePropagation(); stStep(-1); }
     else if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); stClose(); }
   }, true);
   $('st-head').addEventListener('click', function() { stCtl(); });
@@ -5438,7 +5480,7 @@
       }).catch(function() { hst.className = 'mg-status err'; hst.textContent = 'Não consegui salvar. Tente de novo.'; });
     }));
     head.querySelector('.mg-actions').appendChild(btn('↩ Voltar para a agenda', 'ghost small', function() {
-      if (!confirm('Voltar este show para “Agendado”?')) return;
+      if (!cf('Voltar este show para “Agendado”?')) return;
       openPost({ action: 'upsertShow', id: sh.id, date: sh.date, time: sh.time, venueId: sh.venueId, venueName: sh.venueName, status: 'agendado', notes: sh.notes, setlist: sh.setlist }).then(function() { return ensureAgenda(true); }).then(function() { rec.classList.remove('show'); toast('Show voltou para a agenda'); }).catch(function() { toast('Sem conexão.'); });
     }));
     body.appendChild(head);
@@ -5462,7 +5504,7 @@
     function saveSetlistToDrive(silent) {
       if (!sh.setlist.length) return Promise.resolve();
       if (!window.jspdf) { if (!silent) toast('Gerador de PDF indisponível.'); return Promise.resolve(); }
-      return Promise.resolve().then(function() { const r = buildPresPdf(srcFromShow(sh), { theme: PO.theme, format: PO.format, artists: PO.artists, footer: PO.footer }); return toB64(r.blob); }).then(function(b64) {
+      return Promise.resolve().then(function() { const r = buildPresPdf(srcFromShow(sh), { theme: PO.theme, format: PO.format, artists: PO.artists, footer: PO.footer, style: PO.style }); return toB64(r.blob); }).then(function(b64) {
         return drivePost({ action: 'uploadShowFile', showId: sh.id, name: 'Setlist.pdf', mime: 'application/pdf', data: b64, replace: true });
       }).then(function(r) { if (r.error) throw new Error(r.error); if (!silent) toast('Setlist salvo na pasta do show no Drive'); return loadFiles(true); }).catch(function(e) { if (!silent) toast((e && e.message) || 'Não consegui salvar no Drive.'); });
     }
@@ -5493,6 +5535,12 @@
       a.appendChild(btn('📷 Tirar foto', 'primary small', function() { cam.value = ''; cam.click(); }));
       a.appendChild(btn('🖼️ Da galeria', 'ghost small', function() { gal.value = ''; gal.click(); }));
       if (folderUrl) { const l = btn('📁 Pasta no Drive', 'ghost small', function() { window.open(folderUrl, '_blank'); }); a.appendChild(l); }
+      if (folderUrl || files.length) a.appendChild(btn('🗑 Excluir pasta', 'danger small', function() {
+        if (!cf('Excluir a pasta deste show no Drive, com todas as fotos e registros? (vai para a lixeira do Drive)')) return;
+        toast('Excluindo pasta…');
+        drivePost({ action: 'deleteShowFolder', showId: sh.id }).then(function(x) { if (x.error) throw new Error(x.error); files = []; folderUrl = ''; sh.folderUrl = ''; toast('Pasta excluída'); drawFiles(); return ensureAgenda(true); })
+          .catch(function(err) { toast(err && err.auth ? 'Senha incorreta.' : ('Não consegui excluir a pasta: ' + ((err && err.message) || 'sem conexão'))); });
+      }));
       dc.appendChild(a); dc.appendChild(gal); dc.appendChild(cam);
       const prog = mk('div', 'rec-prog'); prog.style.display = 'none'; prog.innerHTML = '<span></span><div class="bar"><i></i></div>'; dc.appendChild(prog); dc._prog = prog;
       const imgs = files.filter(function(f) { return /^image\//.test(f.mime); });
@@ -5517,7 +5565,7 @@
         const r = mk('div', 'rf', '<span>' + (/^image\//.test(f.mime) ? '🖼️' : '📄') + '</span><div class="nm">' + esc(f.name) + '<br><small>' + fmtSize(f.size) + '</small></div>');
         const o = document.createElement('button'); o.className = 'mg-mini'; o.type = 'button'; o.textContent = 'Abrir'; o.addEventListener('click', function() { window.open(f.url, '_blank'); });
         const d = document.createElement('button'); d.className = 'mg-mini danger'; d.type = 'button'; d.textContent = '🗑';
-        d.addEventListener('click', function() { if (!confirm('Excluir “' + f.name + '” do Drive? (vai para a lixeira)')) return; drivePost({ action: 'deleteShowFile', showId: sh.id, fileId: f.id }).then(function(x) { if (x.error) throw new Error(x.error); toast('Arquivo excluído'); return loadFiles(true); }).catch(function() { toast('Não consegui excluir.'); }); });
+        d.addEventListener('click', function() { if (!cf('Excluir “' + f.name + '” do Drive? (vai para a lixeira)')) return; toast('Excluindo…'); drivePost({ action: 'deleteShowFile', showId: sh.id, fileId: f.id }).then(function(x) { if (x.error) throw new Error(x.error); toast('Arquivo excluído'); return loadFiles(true); }).catch(function(err) { toast(err && err.auth ? 'Senha incorreta.' : ('Não consegui excluir: ' + ((err && err.message) || 'sem conexão'))); }); });
         r.appendChild(o); r.appendChild(d); list.appendChild(r);
       });
       dc.appendChild(list);
